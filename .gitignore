@@ -10,3 +10,5 @@ __pycache__/
 export_credentials.cfg
 _site/
 *.godot.uid
+/MANIFEST.json
+/evidence/browser-*

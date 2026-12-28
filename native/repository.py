@@ -21,7 +21,9 @@ class Repository:
  def remote(self):
   # Only the already configured origin. Never return its URL or accept a URL from a tool request.
   self.root()
-  url=self._checked(["remote","get-url","origin"])
+  url=self._checked(["remote","get-url","--all","origin"])
+  push=self._checked(["remote","get-url","--push","--all","origin"])
+  if push!=url or len(url.splitlines())!=1:raise ValueError("Use a single matching origin for fetch and push")
   if self.e.allow_local_remote:
    # fixture/local-only gate is a launch configuration, never an AI approval.
    if not (url.startswith("file://") or Path(url).is_absolute()):raise ValueError("Local test remote must be an absolute path")
@@ -69,12 +71,23 @@ class Repository:
   r=self._run(["commit","-m",message],timeout=60)
   if r["status"]!="ok":return {"status":"error","detail":"Commit failed; selected changes left staged for recovery"}
   return {"status":"ok","head":self.head(),"previous_head":actual,"paths":sorted(names)}
+ def network_error(self,r):
+  # Classify locally without returning proxy credentials, URLs or Git stderr.
+  msg=r.get("stderr","").lower()
+  for pattern,kind in [
+   ("407|proxy authentication","proxy authentication"),
+   ("certificate|ssl cacert|tls certificate","TLS certificate trust"),
+   ("non-fast-forward|fetch first","remote advanced, sync before publishing"),
+   ("authentication|username|permission denied|403|401","Git authentication or access"),
+   ("proxy|could not resolve|failed to connect|timed out","network or proxy connectivity")]:
+   if re.search(pattern,msg):return kind
+  return "check Git transport and branch configuration"
  def publish(self,expected_head):
   self.remote();head=self.head()
   if not head or head!=expected_head:return {"status":"conflict","head":head}
   branch=self.branch()
-  r=self._run(["push","--porcelain","origin",f"HEAD:refs/heads/{branch}"],timeout=120)
-  return {"status":r["status"],"head":head,"branch":branch,"detail":"Push accepted" if r["status"]=="ok" else "Non-fast-forward, authentication or network failure; fetch/reconcile; no force push"}
+  r=self._run(["push","--porcelain","origin",f"{head}:refs/heads/{branch}"],timeout=120)
+  return {"status":r["status"],"head":head,"branch":branch,"detail":"Push accepted" if r["status"]=="ok" else "Push failed: "+self.network_error(r)}
  def sync(self,expected_head):
   self.remote();head=self.head()
   if head!=expected_head:return {"status":"conflict","head":head}
@@ -83,7 +96,7 @@ class Repository:
   if dirty["status"]!="ok" or dirty["stdout"]:return {"status":"conflict","detail":"Working tree is not clean; checkpoint or reconcile changes before fast-forward"}
   branch=self.branch()
   r=self._run(["fetch","--no-tags","origin",f"refs/heads/{branch}"],timeout=120)
-  if r["status"]!="ok":return {"status":"error","detail":"Fetch failed"}
+  if r["status"]!="ok":return {"status":"error","detail":"Fetch failed: "+self.network_error(r)}
   if self.head()!=head:return {"status":"conflict","head":self.head()}
   r=self._run(["merge","--ff-only","FETCH_HEAD"],timeout=60)
   if r["status"]=="ok":return {"status":"ok","head":self.head(),"previous_head":head,"mode":"fast_forward_or_current"}

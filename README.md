@@ -1,8 +1,10 @@
-# AI ToolLab R2 — repository-native integration candidate
+# Ultimate GitHub Environment · AI ToolLab
 
-R2 responds to TOOLLAB-INTAKE-1 using the exact saved R1 candidate (archive SHA-256 47cdee7cff8771f3de4e75bbde6ad455d27eae4b189db3fbe6446a4a054d4db3). R1 remains unchanged. User supplied the independent reviewer verdict; the tests in evidence/ are this candidate's own engineering validation.
+[Open the workbench](https://worldlinemuse-lgtm.github.io/ultimate-github-environment/) · [Check builds](https://github.com/worldlinemuse-lgtm/ultimate-github-environment/actions)
 
-## What changed
+Use Pages for cloud chat and the public catalog. For real tools, clone this repository and run `python3 native/server.py --workspace .` from its root. On Windows use `python native/server.py --workspace .`. Select the **demo** directory for Godot project arguments and **demo/main.gd** for the script. Choosing the demo alone as the workspace excludes repository tools and the shared room.
+
+## How it works
 
 - 25 built-in native tools plus live-discovered, file-defined expansions. Three stable agent functions discover, describe and invoke them.
 - Git working-tree checkpoint, safe fetch/fast-forward, automatic merge of disjoint diverging file paths, non-force push to configured GitHub origin. Tested against two real clones and a local bare Git remote. GitHub credentials are supplied by existing Git credential/SSH setup, never in an expansion or API key entry.
@@ -11,11 +13,11 @@ R2 responds to TOOLLAB-INTAKE-1 using the exact saved R1 candidate (archive SHA-
 - Bidirectional Godot link: runtime and editor can request AI assistance, send observations, receive queued commands, and acknowledge real results. The editor plugin changes permitted properties via undo/redo and supports scene save; the scene runtime supports snapshot and property edits.
 - Per-category synchronization: long Godot operations no longer block read-only project discovery, room reads, or bridge polling. Godot project operations still serialize with each other; native project code is not isolated from the OS.
 - Reported filename bypasses fixed with conservative normalized sensitive-name rules, Git status redacts excluded filenames, export requires a new isolated output directory, child process output drains into capped memory tails rather than unbounded temporary files.
-- GitHub Pages workflow and public metadata projection. Debian Python/Git container + Dev Container starter, without automatically downloading a mismatched Godot engine.
+- GitHub Actions verifies the revision before deploying its browser workbench. Linux builds target Debian and Ubuntu with Godot 4.8.
 
 ## Quick start
 
-Requirements: Python 3.9+ and an installed Godot 4.x editor executable for native Godot tools. Extract the archive. No installation overwrites R1 or stock PowerShell Ultra.
+Requirements: Python 3.9+ and an installed Godot 4.x editor executable for native Godot tools. Use a trusted checkout.
 
 Windows:
 
@@ -28,8 +30,8 @@ Windows:
 Linux:
 
 ```sh
-./start-lab.sh
-./start-lab.sh --workspace /path/to/trusted-project --godot /path/to/godot
+sh start-lab.sh
+sh start-lab.sh --workspace /path/to/trusted-project --godot /path/to/godot
 ```
 
 Open http://127.0.0.1:8765/ on the same computer. The included demo remains the default. Select a free-tier provider, model ID and API key, or Local LM Studio/Ollama (server started separately). No vault/password prompt. API credentials remain in browser session memory. Cloud use and pricing depend on your actual account; no paid fallback is automatic. No real cloud API inference was exercised during R2 validation.
@@ -69,13 +71,17 @@ An expansion defines an id, description, input types, and 1–8 steps; steps cal
 
 ### GitHub Pages and Linux environment
 
-The .github/workflows/pages.yml template builds a static Pages artifact from expansion manifests and publishes only tool ID/description/step count/source revision. It never executes recipe files or exposes your local native server, credentials, chat history or scene contents. Descriptions themselves are intended for publication; do not include secrets or private context. Copy/use the candidate as a GitHub repository and enable Actions-based Pages in that repository. Actual Pages deployment has not been executed here; the static artifact generator is tested locally. The initial workflow is a template, not a live URL.
+The workflow checks pushes and pull requests. Pages deployment depends on the tests and both Linux builds, with a main-branch revision check. Validation checks manifest structure, references, names and required arguments. It cannot guarantee runtime behavior for every input. Pages includes selected web assets, tool descriptions and expansion metadata. Anyone with access to this public repository can also read committed messages. Keep private material out of commits. Provider keys entered on Pages are accessible to JavaScript served by this site. Use a trusted checkout for sensitive projects.
 
-Dockerfile and .devcontainer/devcontainer.json provide a Debian-based Python/Git Linux starter. Godot 4.x and its shared libraries are intentionally supplied separately to avoid silently using a different engine version. Build/run the container or Codespace in your own sandbox. Container build and Codespace startup have not been tested here. Native CLI is usable within the environment; the browser loopback service must stay local/private, never exposed publicly. GitHub Pages is a viewing surface, not a native control server.
+Generate a fresh inventory locally with `python3 scripts/manifest.py > MANIFEST.json`. This ignored snapshot records the commit, file modes and Git object IDs. It never includes unsaved work. The original packaging manifest is preserved in the seed commit. Use `expansions.list` for working-tree discovery.
+
+For GitHub, use one matching origin for fetch and push and configure your existing Git credential helper or SSH agent. Proxy variables and certificate paths are forwarded to Git fetch and push. Interactive password prompts stay off. No provider key is a Git credential. Publish sends the requested commit without force.
+
+Build with `docker build -t toollab .` or add `--build-arg BASE=ubuntu:24.04`. On Linux x86_64, run `docker run --rm -it --network host -v "$PWD:/work" -w /work toollab` with a writable trusted checkout. The image includes a demo and a checksum-verified editor, without export templates. For a dev container use a private local tunnel to 127.0.0.1:8765. Remote browser origins are intentionally rejected.
 
 ### PowerShell Ultra
 
-The R1 companion module and UltraAdapter.ps1 remain compatible in design and call stock exported names. The user reported that an independent reviewer exercised the R1 bridge with pwsh 7.6.6 and Ultra 0.3.0. R2 adds more discovered native capabilities, accessible through the same PowerShell sidecar (Get-PUToolLabCapability and Invoke-PUToolLabTool). PowerShell is not installed in this build environment, so R2-specific Windows execution remains unverified.
+The companion module uses the installed Ultra module when supplied. Without it or when the catalog has no matches, `ultra.find` returns clearly labeled ToolLab registry matches. Use `godot.api` for actual installed engine metadata.
 
 ```powershell
 Import-Module .\powershell\PowerShellUltra.ToolLab.psm1
@@ -91,20 +97,11 @@ printf '%s' '{"name":"godot.api","arguments":{"query":"Node3D.get_position","lim
 
 ## Verification
 
-Run from this directory:
-
-```sh
-python3 tests/test_r2.py
-python3 tests/test_native.py
-node tests/test_agent.mjs
-python3 tests/test_editor_bridge.py
-```
-
-Evidence includes 8 R2 regression tests (Git reconciliation, live Godot, expansion composition, receipt semantics, concurrency and adversarial defects), 5 R1 native regression tests, native agent integration with the scripted provider fixture, and headless editor verification. The old R1 evidence is retained separately under evidence/r1. Live provider inference, real authenticated GitHub push, live Pages deployment, graphical editor and browser rendering, and Windows/Termux/device acceptance remain untested by this R2 environment. No claim of a security audit beyond the actual tests.
+Run `sh scripts/verify.sh` from the repository root with Python 3, Node, Git, Godot 4.8, Python Playwright and Chromium. Use a disposable checkout because older test scripts refresh tracked evidence. Browser fixtures exercise real tools and scripted model responses. The Linux container jobs run separately. Local process names and room authors are self-reported. Leave automatic Godot request handling off on shared machines.
 
 ## Operational boundaries
 
-No new per-operation approval mechanism or vault was added. Workbench only listens on 127.0.0.1 with an automatic per-process session token and origin checks. Use only trusted workspaces; a Godot script or plugin can perform actions permitted by the operating system. Filtering filenames is conservative and not a secret detector: secrets can still be embedded in otherwise allowed source. Never put API tokens, credentials, private data, or passwords into repo files, tool arguments or expansion descriptions. Native Git credential helpers and trusted repo hooks are external dependencies. Repository mutation checks are scoped to this process; an external process can race Git or file writes, so dedicated clones are prudent. On Windows, direct child termination is implemented; whole-process-tree termination has not been independently verified. Browser Stop aborts the agent loop but a native operation already started can finish within its timeout. Live scene edits and disk source writes are separate operations; changes during a build may affect consistency. No new code has been pushed to your existing GitHub repos.
+No new per-operation approval mechanism or vault was added. Workbench only listens on 127.0.0.1 with an automatic per-process session token and origin checks. Use only trusted workspaces; a Godot script or plugin can perform actions permitted by the operating system. Filtering filenames is conservative and not a secret detector: secrets can still be embedded in otherwise allowed source. Never put API tokens, credentials, private data, or passwords into repo files, tool arguments or expansion descriptions. Native Git credential helpers and trusted repo hooks are external dependencies. Repository mutation checks are scoped to this process; an external process can race Git or file writes, so dedicated clones are prudent. On Windows, direct child termination is implemented; whole-process-tree termination has not been independently verified. Browser Stop aborts the agent loop but a native operation already started can finish within its timeout. Live scene edits and disk source writes are separate operations; changes during a build may affect consistency.
 
 ## Provenance
 

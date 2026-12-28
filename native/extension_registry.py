@@ -1,6 +1,6 @@
 """File-defined, composable tools. Manifest validation is not code execution."""
 from __future__ import annotations
-import json,re
+import json,re,inspect
 from pathlib import Path
 ID=re.compile(r"^[a-z][a-z0-9_-]{0,47}$")
 SAFE={"files.list","files.read","files.search","files.write","files.patch","godot.info","godot.api","godot.project","godot.check","godot.import","godot.run","godot.export","git.status","git.diff","room.post","room.list","godot.live_clients","godot.live_command","godot.events"}
@@ -42,24 +42,36 @@ def resolve(x,inputs,results):
   return {k:resolve(v,inputs,results) for k,v in x.items()}
  if isinstance(x,list):return [resolve(v,inputs,results) for v in x]
  return x
+def check_calls(m, engine):
+ # Check every invocation without running user code or mutating the project.
+ for step in m["steps"]:
+  handler=engine.tools[step["tool"]]["handler"]
+  try:inspect.signature(handler).bind(**step["arguments"])
+  except TypeError as exc:raise ValueError(step["id"]+": "+str(exc)) from None
+
 class ExpansionRegistry:
  def __init__(self,engine):self.engine=engine
  def scan(self):
   root=self.engine.root/"expansions";found={};errors=[]
   if not root.exists():return found,errors
   if root.is_symlink() or not root.is_dir():return found,[{"error":"Expansion directory invalid"}]
-  for p in sorted(root.iterdir())[:150]:
-   if not ID.fullmatch(p.name):continue
+  entries=sorted(root.iterdir())
+  if len(entries)>150:errors.append({"error":"Expansion directory limit exceeded"})
+  for p in entries[:150]:
+   if not ID.fullmatch(p.name):
+    errors.append({"error":"Invalid expansion directory name"})
+    continue
    try:
     path=self.engine.path("expansions/"+p.name+"/tool.json",file=True)
     if path.stat().st_size>40000:raise ValueError("Manifest oversized")
     m=validate(json.loads(path.read_text(encoding="utf-8")))
     if m["id"]!=p.name:raise ValueError("Manifest ID differs from directory")
+    check_calls(m,self.engine)
     found["exp."+m["id"]]=m
    except Exception as e:errors.append({"id":p.name,"error":str(e)[:200]})
   return found,errors
  def create(self,definition):
-  m=validate(definition);path="expansions/"+m["id"]+"/tool.json"
+  m=validate(definition);check_calls(m,self.engine);path="expansions/"+m["id"]+"/tool.json"
   r=self.engine.write_file(path,json.dumps(m,indent=2)+"\n",None)
   return r|{"tool":"exp."+m["id"]}
  def list(self):

@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page.route("https://api.groq.com/**",route_handler)
             page.goto(srv.origin);page.get_by_text("Native host connected").wait_for()
             page.fill("#key","fixture-key-NOT-REAL");page.fill("#prompt","Find and repair the Godot script error.");page.click("#send")
-            page.get_by_text("Verified repair and headless scene execution.",exact=True).wait_for(timeout=90000)
+            page.locator("#messages .assistant").filter(has_text="Verified repair and headless scene execution.").wait_for(timeout=90000)
             assert len(requests)==7, len(requests)
             assert not errors,errors
             assert (project/"main.gd").read_text()==(ROOT/"demo"/"main.gd").read_text()

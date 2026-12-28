@@ -1,0 +1,10 @@
+**
+!scripts/install-godot.sh
+!native/**
+!demo/**
+!web/**
+!expansions/*/tool.json
+**/.godot
+**/.aitoollab
+**/__pycache__
+**/.env*

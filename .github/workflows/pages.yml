@@ -1,32 +1,62 @@
-name: Build static ToolLab registry
-on:
-  push:
-    branches: [main]
-    paths:
-      - 'expansions/**'
-      - 'pages/**'
-      - 'native/extension_registry.py'
-      - '.github/workflows/pages.yml'
-  workflow_dispatch:
+name: Verify ToolLab and deploy Pages
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: toollab-pages
-  cancel-in-progress: true
 jobs:
-  publish:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 pages/build_registry.py --output _site --sha "$GITHUB_SHA"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: |
+          sh scripts/install-godot.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install playwright==1.55.0
+          "$RUNNER_TEMP/venv/bin/playwright" install --with-deps chromium
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - run: sh scripts/verify.sh
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: _site
-      - uses: actions/deploy-pages@v4
-        id: deployment
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        base: ['debian:bookworm-slim', 'ubuntu:24.04']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: |
+          docker build --build-arg BASE=${{ matrix.base }} -t toollab .
+          docker run -i --rm toollab python3 native/cli.py --workspace . describe <<< '{"name":"godot.info"}'
+  deploy:
+    needs: [verify, linux]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    concurrency:
+      group: toollab-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        if: steps.current.outputs.deploy == 'true'
+        id: deploy

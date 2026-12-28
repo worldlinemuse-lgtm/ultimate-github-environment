@@ -31,6 +31,15 @@ def child_env():
     keys={"PATH","HOME","USERPROFILE","SYSTEMROOT","WINDIR","COMSPEC","PATHEXT","TEMP","TMP","TMPDIR","LANG","LC_ALL","LOCALAPPDATA","APPDATA","XDG_CONFIG_HOME","XDG_DATA_HOME","XDG_CACHE_HOME","DISPLAY","WAYLAND_DISPLAY","XDG_RUNTIME_DIR","LD_LIBRARY_PATH"}
     return {k:v for k,v in os.environ.items() if k.upper() in keys}
 
+def git_network_env():
+    # Allow only transport settings. Proxy URLs may contain secrets.
+    keys = {"http_proxy", "https_proxy", "all_proxy", "no_proxy",
+            "git_ssl_cainfo", "git_ssl_capath", "ssl_cert_file", "ssl_cert_dir"}
+    env = {k:v for k,v in os.environ.items() if k.lower() in keys}
+    if env.get("SSL_CERT_FILE") and not env.get("GIT_SSL_CAINFO"):
+        env["GIT_SSL_CAINFO"] = env["SSL_CERT_FILE"]
+    return env
+
 class ToolError(Exception): pass
 
 class Engine:
@@ -88,6 +97,8 @@ class Engine:
         # Drain concurrently, keeping a fixed-size tail per stream; never spool unlimited output to disk.
         env=child_env()
         if argv and argv[0]==self.git:
+            if argv[1:3] in (["--literal-pathspecs","fetch"], ["--literal-pathspecs","push"]):
+                env.update(git_network_env())
             env["GIT_TERMINAL_PROMPT"]="0"
             env["GIT_SSH_COMMAND"]="ssh -o BatchMode=yes"
             if os.environ.get("SSH_AUTH_SOCK"):env["SSH_AUTH_SOCK"]=os.environ["SSH_AUTH_SOCK"]
@@ -312,11 +323,19 @@ class Engine:
         return self.run([self.git,"--literal-pathspecs","diff","--no-ext-diff","--no-textconv","HEAD","--",*selected],timeout=15)|{"excluded_paths":excluded}
     def ultra_query(self,query=""):
         if not isinstance(query,str) or len(query)>300: raise ToolError("Query too large")
+        words=query.casefold().split()
+        matches=[t for t in self.discover(query)["tools"] if all(
+            word in (t["name"]+" "+t["description"]).casefold() for word in words)][:12]
+        fallback={"source":"ToolLab native registry","matches":matches}
+        if not (self.pwsh and self.ultra and self.ultra.is_file()):
+            return {"status":"ok","ultra_available":False,"detail":"Ultra module unavailable","data":fallback}
         script=Path(__file__).with_name("UltraAdapter.ps1")
         result=self.run([self.pwsh,"-NoProfile","-NonInteractive","-File",str(script),"-ModulePath",str(self.ultra),"-Query",query],timeout=90)
         try:
             parsed=json.loads(result["stdout"])
-            return {"status":result["status"],"data":parsed,"stderr":result["stderr"]}
+            if not parsed.get("matches"):
+                return {"status":result["status"],"ultra_available":True,"ultra_status":parsed.get("status"),"detail":"No Ultra matches","data":fallback}
+            return {"status":result["status"],"ultra_available":True,"data":dict(parsed,source="PowerShell Ultra")}
         except ValueError:return result|{"detail":"Ultra adapter did not return machine-readable JSON"}
     def _register(self):
         self.add("files.list","List project files (bounded; excludes internal and secret paths).",{"path":"directory, optional '.'"},self.list_files)
@@ -333,7 +352,7 @@ class Engine:
         self.add("godot.export","Export via real project preset; requires matching export templates.",{"project":"directory","preset":"name","output":"project-relative destination in workspace"},self.godot_export,"godot")
         self.add("git.status","Inspect local Git status; no network or pushes.",{},self.git_status,"git")
         self.add("git.diff","Inspect local tracked changes against HEAD.",{},self.git_diff,"git")
-        self.add("ultra.find","Query real PowerShell Ultra command discovery and status; read-only bridge.",{"query":"optional search text"},self.ultra_query,"ultra")
+        self.add("ultra.find","Search PowerShell Ultra with labeled native registry fallback.",{"query":"optional search text"},self.ultra_query)
         self.add("git.checkpoint","Commit explicitly named workspace files, expected HEAD required; preserves unrelated staged work by refusing conflict.",{"paths":"array of file paths","message":"string","expected_head":"SHA or null"},self.repo.checkpoint,"git")
         self.add("git.sync","Fetch configured GitHub origin; fast-forward or reconcile disjoint file changes, report overlap.",{"expected_head":"SHA"},self.repo.sync,"git")
         self.add("git.publish","Push current branch to configured origin without force; expected HEAD required.",{"expected_head":"SHA"},self.repo.publish,"git")
