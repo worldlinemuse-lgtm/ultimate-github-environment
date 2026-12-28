@@ -64,6 +64,35 @@
   "notes": [
     "Both records were created and checkpointed in a disposable checkout. The commit SHAs in these receipts are local test commits, not published revisions.",
     "The native function mode attempt returned a malformed argument error, incorrectly recorded as completed in the initial implementation. The subsequent worker correction marks an unresolved tool error as failed; fixture regression covers this.",
-    "The guided text/JSON mode attempt actually invoked lab.calculate and returned 42. This is evidence of one live local model and a real native call, not proof of general tool-following reliability."
+    "The guided text/JSON mode attempt actually invoked lab.calculate and returned 42. This is evidence of one live local model and a real native call, not proof of general tool-following reliability.",
+    "The browser's successful attempt used an explicit one-call prompt and a 1024-token cap. The model returned 42 and also incorrectly called it an error code; the actual native receipt is status ok. This is a live browser and native tool transport acceptance, not an accuracy benchmark."
+  ],
+  "browser_attempts": [
+    {
+      "mode": "json",
+      "actual_receipts": 9,
+      "receipt": {
+        "status": "ok",
+        "result": [
+          42
+        ]
+      },
+      "agent_status": "limit",
+      "notes": "The initial guided request repeated the same calculation until the existing round budget stopped it. No final calculation response was produced."
+    },
+    {
+      "reply": "AI\nThe tool returned \"ok\" with the result `[42]`. The last error code is `42`.",
+      "agent_status": "final",
+      "actual_receipts": 1,
+      "receipt": {
+        "status": "ok",
+        "result": [
+          42
+        ]
+      },
+      "provider": "local-lmstudio compatible llama.cpp on CPU",
+      "model": "qwen2.5-0.5b",
+      "mode": "json"
+    }
   ]
 }
