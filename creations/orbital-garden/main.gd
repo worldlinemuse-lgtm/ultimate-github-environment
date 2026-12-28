@@ -9,9 +9,9 @@ var elapsed := 0.0
 
 func _ready() -> void:
 	var camera := Camera3D.new()
+	add_child(camera)
 	camera.position = Vector3(0.0, 4.5, 9.0)
 	camera.look_at(Vector3.ZERO)
-	add_child(camera)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50.0, -30.0, 0.0)
