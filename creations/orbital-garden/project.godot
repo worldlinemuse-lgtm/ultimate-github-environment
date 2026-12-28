@@ -1,0 +1,9 @@
+; Orbital Garden - created by god-of-language through the Ultimate GitHub Environment tools.
+config_version=5
+
+[application]
+config/name="Orbital Garden"
+run/main_scene="res://main.tscn"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
