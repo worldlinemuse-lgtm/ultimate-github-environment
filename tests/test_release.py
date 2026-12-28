@@ -34,6 +34,21 @@ class Release(unittest.TestCase):
                 (target/"tool.json").write_text(body)
                 with self.assertRaises(ValueError):build(base,base/"public","fixture")
                 self.assertFalse((base/"public").exists())
+    def test_engine_expansion(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(ROOT/"demo",Path(tmp)/"demo")
+            shutil.copytree(ROOT/"expansions",Path(tmp)/"expansions")
+            engine=Engine(tmp)
+            args={"project":"demo","script":"demo/main.gd"}
+            result=engine.invoke("exp.godot_validate",args)
+            self.assertEqual(result["status"],"ok",result)
+            self.assertIn("AI_TOOLLAB_GODOT_READY",result["result"]["stdout"])
+            (Path(tmp)/args["script"]).write_text("extends Node\nfunc broken(")
+            result=engine.invoke("exp.godot_validate",args)
+            self.assertEqual(result["status"],"error")
+            self.assertEqual(result["step"],"check")
+
     def test_ultra_fallback(self):
         answer=Engine(ROOT).invoke("ultra.find",{"query":"godot"})
         self.assertFalse(answer["ultra_available"])

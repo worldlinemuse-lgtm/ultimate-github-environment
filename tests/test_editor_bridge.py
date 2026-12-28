@@ -2,6 +2,8 @@
 import sys,tempfile,shutil,threading,subprocess,time,json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/"native"))
+OUT=ROOT/".aitoollab"/"tests"
+OUT.mkdir(parents=True,exist_ok=True)
 from engine import Engine
 from server import Server
 with tempfile.TemporaryDirectory() as temp:
@@ -10,8 +12,10 @@ with tempfile.TemporaryDirectory() as temp:
  if not engine.godot:raise SystemExit("Godot unavailable")
  srv=Server(("127.0.0.1",0),engine);threading.Thread(target=srv.serve_forever,daemon=True).start()
  with (project/"project.godot").open("a") as f:f.write('\n[editor_plugins]\nenabled=PackedStringArray("res://addons/ai_toollab/plugin.cfg")\n\n[ai_toollab]\nport='+str(srv.server_port)+'\n')
- proc=subprocess.Popen([engine.godot,"--headless","--editor","--path",str(project),"res://main.tscn"],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
- def wait(fn,seconds=15):
+ graphical="--graphical" in sys.argv
+ flags=["--display-driver","x11","--rendering-method","gl_compatibility","--audio-driver","Dummy"] if graphical else ["--headless"]
+ proc=subprocess.Popen([engine.godot,*flags,"--editor","--path",str(project),"res://main.tscn"],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+ def wait(fn,seconds=35):
   end=time.monotonic()+seconds
   while time.monotonic()<end:
    x=fn()
@@ -19,7 +23,7 @@ with tempfile.TemporaryDirectory() as temp:
    if proc.poll() is not None:raise RuntimeError("Editor stopped prematurely")
    time.sleep(.1)
   raise RuntimeError("Editor bridge response timeout")
- evidence={}
+ evidence={"display":"X11" if graphical else "headless"}
  try:
   c=wait(lambda:next((x for x in engine.bridge.list_clients()["clients"] if x["metadata"].get("kind")=="editor"),None))
   evidence["client"]=c
@@ -44,7 +48,7 @@ with tempfile.TemporaryDirectory() as temp:
   assert "7, 8, 9" in text,text
   evidence["saved_scene"]=text
   evidence["status"]="pass"
-  print("PASS: actual Godot headless editor plugin connection, edited scene snapshot, undo-aware property edit, scene save verified.")
+  print("PASS: actual Godot", "X11" if graphical else "headless", "editor plugin connection, edited scene snapshot, undo-aware property edit, scene save verified.")
  except Exception as e:
   evidence["status"]="error";evidence["error"]=str(e);raise
  finally:
@@ -53,4 +57,4 @@ with tempfile.TemporaryDirectory() as temp:
   except subprocess.TimeoutExpired:proc.kill();out,err=proc.communicate()
   srv.shutdown();srv.server_close()
   evidence["stdout"]=out.decode(errors="replace")[-8000:];evidence["stderr"]=err.decode(errors="replace")[-8000:]
-  (ROOT/"evidence"/"editor-bridge.json").write_text(json.dumps(evidence,indent=2))
+  (OUT/"editor-bridge.json").write_text(json.dumps(evidence,indent=2))

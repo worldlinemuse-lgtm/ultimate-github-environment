@@ -65,7 +65,7 @@ The optional --allow-local-remote switch exists for explicitly selected local ba
 
 ### File-defined expansion example
 
-Copy examples/expansions/godot_inspect/tool.json into expansions/godot_inspect/tool.json in your selected workspace, or ask the AI to create it using expansions.create. The expansion automatically appears as exp.godot_inspect.
+Copy examples/expansions/godot_inspect/tool.json into expansions/godot_inspect/tool.json in your selected workspace, or ask the AI to create it using expansions.create. The expansion automatically appears as exp.godot_inspect. The included exp.godot_validate checks a workspace-relative script before running three headless frames of its project.
 
 An expansion defines an id, description, input types, and 1–8 steps; steps call existing native operations. Arguments may reference an input or prior step result, e.g. {"$input":"project"} and {"$step":"read.sha256"}. Recipes are checked at discovery; invalid records are returned as diagnostics. Native calls execute normally without per-step approval. New arbitrary executable Python/GDScript extensions are not implicitly trusted from an incoming manifest.
 
@@ -97,7 +97,7 @@ printf '%s' '{"name":"godot.api","arguments":{"query":"Node3D.get_position","lim
 
 ## Verification
 
-Run `sh scripts/verify.sh` from the repository root with Python 3, Node, Git, Godot 4.8, Python Playwright and Chromium. Use a disposable checkout because older test scripts refresh tracked evidence. Browser fixtures exercise real tools and scripted model responses. The Linux container jobs run separately. Local process names and room authors are self-reported. Leave automatic Godot request handling off on shared machines.
+Run `sh scripts/verify.sh` from the repository root with Python 3, Node, Git, Godot 4.8, Python Playwright and Chromium. Test receipts go to the ignored `.aitoollab/tests/` folder. CI also runs the graphical editor under Xvfb. Browser fixtures exercise real tools and scripted model responses. The Linux container jobs run separately. Local process names and room authors are self-reported. Leave automatic Godot request handling off on shared machines.
 
 ## Operational boundaries
 

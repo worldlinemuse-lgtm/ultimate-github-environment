@@ -25,7 +25,11 @@ export function parseTextCall(text){
  if(!v||typeof v.tool!=='string'||!v.arguments)return null;
  return {id:'text-'+crypto.randomUUID(),name:v.tool,arguments:JSON.stringify(v.arguments)};
 }
-function toResult(v){const encoded=JSON.stringify(v);if(encoded.length<=10500)return encoded;return JSON.stringify({truncated:true,preview:encoded.slice(0,10000),detail:'Use a more specific query or smaller line window.'});}
+function toResult(v){
+ if(Array.isArray(v?.tools)&&JSON.stringify(v).length>10500){
+  return JSON.stringify({tools:v.tools.slice(0,55).map(t=>({name:t.name,available:t.available})),total:v.tools.length,detail:'Use a narrower discovery query and describe_tool for parameters.'});
+ }
+ const encoded=JSON.stringify(v);if(encoded.length<=10500)return encoded;return JSON.stringify({truncated:true,preview:encoded.slice(0,10000),detail:'Use a more specific query or smaller line window.'});}
 export async function runAgent({history,call,execute,onEvent=()=>{},signal,mode='native',maxRounds=10,maxCalls=22}){
  let thread=[{role:'system',content:mode==='json'?JSON_SYSTEM:SYSTEM},...history],calls=0,lastText='';
  for(let round=1;round<=maxRounds;round++){

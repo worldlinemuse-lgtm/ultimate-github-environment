@@ -18,6 +18,10 @@ jobs:
           "$RUNNER_TEMP/venv/bin/playwright" install --with-deps chromium
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - run: sh scripts/verify.sh
+      - name: Verify graphical Godot editor and saved scene on virtual X11
+        run: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 tests/test_editor_bridge.py --graphical
+      - name: Ensure verification leaves the checkout clean
+        run: test -z "$(git status --porcelain)"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

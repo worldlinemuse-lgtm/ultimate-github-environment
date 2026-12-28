@@ -15,3 +15,12 @@ let result=await runAgent({history:[{role:'user',content:'inspect'}],call:async 
 assert.equal(result.status,'final');assert.equal(executed,1);
 n=0;result=await runAgent({history:[{role:'user',content:'inspect'}],mode:'json',call:async m=>++n===1?{text:'{"tool":"discover_tools","arguments":{}}'}:{text:'complete'},execute:async d=>{assert.equal(d.endpoint,'discover');return {tools:[]};}});assert.equal(result.text,'complete');
 console.log('Agent/provider tests passed: 8 routes, 3 discovery tools, validation, native and JSON loops, OpenRouter free-route constraint.');
+
+let rounds=0;
+await runAgent({history:[],execute:async()=>({tools:Array.from({length:150},(_,i)=>({name:'exp.'+i,description:'x'.repeat(500),available:true}))}),call:async messages=>{
+ if(!rounds++)return {toolCalls:[{id:'catalog',name:'discover_tools',arguments:'{}'}]};
+ const result=JSON.parse(messages.at(-1).content);
+ assert.equal(result.total,150);
+ assert.equal(result.tools[0].name,'exp.0');
+ return {text:'done'};
+}});

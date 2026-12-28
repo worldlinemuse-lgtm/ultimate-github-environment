@@ -2,6 +2,8 @@ import json, shutil, tempfile, unittest, sys, threading, urllib.request, urllib.
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"native"))
+OUT=ROOT/".aitoollab"/"tests"
+OUT.mkdir(parents=True,exist_ok=True)
 from engine import Engine, ToolError, sha
 from server import Server
 
@@ -59,7 +61,7 @@ class NativeTests(unittest.TestCase):
         evidence["run"]=self.e.godot_run(".",3)
         self.assertEqual(evidence["run"]["status"],"ok")
         self.assertIn("AI_TOOLLAB_GODOT_READY",evidence["run"]["stdout"])
-        (ROOT/"evidence"/"godot-native-repair.json").write_text(json.dumps(evidence,indent=2))
+        (OUT/"godot-native-repair.json").write_text(json.dumps(evidence,indent=2))
     def test_http_session(self):
         srv=Server(("127.0.0.1",0),self.e);threading.Thread(target=srv.serve_forever,daemon=True).start()
         try:

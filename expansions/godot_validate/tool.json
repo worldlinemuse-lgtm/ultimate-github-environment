@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "godot_validate",
+  "description": "Check a workspace-relative GDScript file, then run three headless frames of the trusted project if validation succeeds.",
+  "inputs": {"project": "string", "script": "string"},
+  "steps": [
+    {"id": "check", "tool": "godot.check", "arguments": {"project": {"$input": "project"}, "script": {"$input": "script"}}},
+    {"id": "run", "tool": "godot.run", "arguments": {"project": {"$input": "project"}, "frames": 3}}
+  ]
+}

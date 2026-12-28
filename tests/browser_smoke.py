@@ -3,6 +3,8 @@ import sys, json, tempfile, shutil, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/"native"))
+OUT=ROOT/".aitoollab"/"tests"
+OUT.mkdir(parents=True,exist_ok=True)
 from engine import Engine
 from server import Server
 with tempfile.TemporaryDirectory() as tmp:
@@ -55,12 +57,12 @@ with tempfile.TemporaryDirectory() as tmp:
             assert (project/"main.gd").read_text()==(ROOT/"demo"/"main.gd").read_text()
             assert "fixture-key-NOT-REAL" not in str(page.evaluate("JSON.stringify(localStorage)"))
             assert "fixture-key-NOT-REAL" not in json.dumps(requests)
-            page.screenshot(path=str(ROOT/"evidence"/"browser-desktop.png"))
+            page.screenshot(path=str(OUT/"browser-desktop.png"))
             page.set_viewport_size({"width":360,"height":740})
             page.wait_for_timeout(300)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),"mobile horizontal overflow"
-            page.screenshot(path=str(ROOT/"evidence"/"browser-mobile.png"),full_page=True)
+            page.screenshot(path=str(OUT/"browser-mobile.png"),full_page=True)
             browser.close()
-            (ROOT/"evidence"/"browser-integration.json").write_text(json.dumps({"provider":"scripted test fixture (no real inference)","model_requests":len(requests),"actual_native_operations":6,"browser_errors":errors,"checks":evidence,"mobile_no_horizontal_overflow":True},indent=2))
+            (OUT/"browser-integration.json").write_text(json.dumps({"provider":"scripted test fixture (no real inference)","model_requests":len(requests),"actual_native_operations":6,"browser_errors":errors,"checks":evidence,"mobile_no_horizontal_overflow":True},indent=2))
             print("PASS: browser agent 7 simulated model replies -> 6 real native operations; broken script repaired and Godot scene ran; no key persisted; mobile width.")
     finally:srv.shutdown();srv.server_close()

@@ -2,6 +2,8 @@
 import sys,json,tempfile,unittest,threading,time,subprocess,os,shutil,urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/"native"))
+OUT=ROOT/".aitoollab"/"tests"
+OUT.mkdir(parents=True,exist_ok=True)
 from engine import Engine,ToolError
 from server import Server
 from extension_registry import validate
@@ -159,5 +161,5 @@ class R2(unittest.TestCase):
 if __name__=="__main__":
  try:
   result=unittest.main(verbosity=2,exit=False).result
- finally:(ROOT/"evidence"/"r2-validation.json").write_text(json.dumps(EVIDENCE,indent=2))
+ finally:(OUT/"r2-validation.json").write_text(json.dumps(EVIDENCE,indent=2))
  sys.exit(0 if result.wasSuccessful() else 1)
