@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "chatgpt_compare_text",
+  "description": "ChatGPT: Compare bounded prefixes of two workspace text files, read-only. Each prefix is at most 100 lines and 12,000 characters. An identical result means only the returned prefixes match, not that entire files or their hashes match. Use files.read separately for full-file SHA-256 and truncation metadata.",
+  "inputs": {
+    "before": "string",
+    "after": "string"
+  },
+  "steps": [
+    {
+      "id": "before",
+      "tool": "files.read",
+      "arguments": {
+        "path": {
+          "$input": "before"
+        },
+        "start": 1,
+        "lines": 100
+      }
+    },
+    {
+      "id": "after",
+      "tool": "files.read",
+      "arguments": {
+        "path": {
+          "$input": "after"
+        },
+        "start": 1,
+        "lines": 100
+      }
+    },
+    {
+      "id": "compare",
+      "tool": "lab.diff",
+      "arguments": {
+        "before": {
+          "$step": "before.content"
+        },
+        "after": {
+          "$step": "after.content"
+        }
+      }
+    }
+  ]
+}
