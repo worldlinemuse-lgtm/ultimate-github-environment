@@ -1,0 +1,9 @@
+; Minimal original fixture for actual Godot discovery, parsing and runtime receipts.
+config_version=5
+
+[application]
+config/name="AI ToolLab Demonstrator"
+run/main_scene="res://main.tscn"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

@@ -1,0 +1,77 @@
+{
+  "client": {
+    "id": "godot-742-3755",
+    "metadata": {
+      "kind": "editor",
+      "project": "AI ToolLab Demonstrator"
+    },
+    "age_seconds": 0.02
+  },
+  "before": {
+    "seq": 1,
+    "id": "e-4292574-0",
+    "client": "godot-742-3755",
+    "kind": "command_result",
+    "data": {
+      "command_id": "9165282211184ae791db0d47970cfec5",
+      "nodes": [
+        {
+          "class": "Node3D",
+          "path": ".",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "visible": true
+        }
+      ],
+      "status": "ok",
+      "truncated": false
+    },
+    "time": 1798418837.7175493
+  },
+  "change": {
+    "seq": 2,
+    "id": "e-4892974-0",
+    "client": "godot-742-3755",
+    "kind": "command_result",
+    "data": {
+      "command_id": "c028bb68f12244fb841a8350fffc286d",
+      "property": "position",
+      "status": "ok",
+      "value": [
+        7.0,
+        8.0,
+        9.0
+      ]
+    },
+    "time": 1798418838.3090563
+  },
+  "save": {
+    "seq": 3,
+    "id": "e-5493429-0",
+    "client": "godot-742-3755",
+    "kind": "command_result",
+    "data": {
+      "command_id": "96e1fd59bce1485e87c7b71afba2f37e",
+      "error_code": 0,
+      "status": "ok"
+    },
+    "time": 1798418838.9158866
+  },
+  "saved_scene": "[gd_scene format=3 uid=\"uid://bjftihet08tqv\"]\n\n[ext_resource type=\"Script\" uid=\"uid://qvi6d1drfp3q\" path=\"res://main.gd\" id=\"1\"]\n\n[node name=\"ToolLabDemo\" type=\"Node3D\" unique_id=1146238748]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 8, 9)\nscript = ExtResource(\"1\")\n",
+  "status": "pass",
+  "stdout": "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Started Project initialization (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Scanning file structure...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Loading global class names...\u001b[39m\u001b[0m\n[  33% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Verifying GDExtensions...\u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Creating autoload scripts...\u001b[39m\u001b[0m\n[  66% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Initializing plugins...\u001b[39m\u001b[0m\n[  83% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Starting file scan...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mfirst_scan_filesystem\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | Started Registering global classes... (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  33% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  66% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mupdate_scripts_classes\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Started Loading editor (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading editor layout...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading docks...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mloading_editor_layout\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1msave\u001b[22m | Started Saving Scene (4 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1msave\u001b[22m | Analyzing\u001b[39m\u001b[0m\n[  20% ] \u001b[90m\u001b[1msave\u001b[22m | Creating Thumbnail\u001b[39m\u001b[0m\n[  80% ] \u001b[90m\u001b[1msave\u001b[22m | Saving Scene\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1msave\u001b[22m\n\u001b[0m\n",
+  "stderr": "ERROR: Parameter \"t\" is null.\n   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)\n   GDScript backtrace (most recent call first):\n       [0] _command (res://addons/ai_toollab/plugin.gd:65)\n       [1] _completed (res://addons/ai_toollab/bridge.gd:112)\n"
+}

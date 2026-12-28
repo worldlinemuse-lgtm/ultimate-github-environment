@@ -1,0 +1,542 @@
+{
+  "godot": {
+    "version": {
+      "status": "ok",
+      "exit_code": 0,
+      "stdout": "4.8.stable.official.6b1d9928d\n",
+      "stderr": "",
+      "duration_ms": 32
+    },
+    "executable": "/usr/local/bin/godot4",
+    "flags": [
+      "--accessibility",
+      "--accessibility-driver",
+      "--accurate-breadcrumbs",
+      "--always-on-top",
+      "--audio-driver",
+      "--audio-output-latency",
+      "--benchmark",
+      "--benchmark-file",
+      "--breakpoints",
+      "--build-solutions",
+      "--check-only",
+      "--clear-shader-cache",
+      "--convert-3to4",
+      "--dap-port",
+      "--debug",
+      "--debug-avoidance",
+      "--debug-canvas-item-redraw",
+      "--debug-collisions",
+      "--debug-mute-audio",
+      "--debug-navigation",
+      "--debug-paths",
+      "--debug-server",
+      "--debug-stringnames",
+      "--delta-smoothing",
+      "--disable-crash-handler",
+      "--disable-render-loop",
+      "--disable-vsync",
+      "--display-driver",
+      "--doctool",
+      "--dump-extension-api",
+      "--dump-extension-api-with-docs",
+      "--dump-gdextension-interface",
+      "--dump-gdextension-interface-json",
+      "--editor",
+      "--editor-pseudolocalization",
+      "--export-debug",
+      "--export-pack",
+      "--export-patch",
+      "--export-release",
+      "--extra-gpu-memory-tracking",
+      "--fixed-fps",
+      "--frame-delay",
+      "--fullscreen",
+      "--gdextension-docs",
+      "--gdscript-docs",
+      "--generate-spirv-debug-info",
+      "--gpu-abort",
+      "--gpu-index",
+      "--gpu-profile",
+      "--gpu-validation",
+      "--headless",
+      "--help",
+      "--ignore-error-breaks",
+      "--import",
+      "--install-android-build-template",
+      "--language",
+      "--log-file",
+      "--lsp-port",
+      "--main-loop",
+      "--main-pack",
+      "--max-fps",
+      "--maximized",
+      "--no-docbase",
+      "--no-header",
+      "--patches",
+      "--path",
+      "--position",
+      "--print-fps",
+      "--profiling",
+      "--project-manager",
+      "--quiet",
+      "--quit",
+      "--quit-after",
+      "--recovery-mode",
+      "--remote-debug",
+      "--remote-fs",
+      "--remote-fs-password",
+      "--render-thread",
+      "--rendering-driver",
+      "--rendering-method",
+      "--resolution",
+      "--scene",
+      "--screen",
+      "--script",
+      "--single-threaded-scene",
+      "--single-window",
+      "--skip-breakpoints",
+      "--tablet-driver",
+      "--text-driver",
+      "--time-scale",
+      "--validate-conversion-3to4",
+      "--validate-extension-api",
+      "--verbose",
+      "--version",
+      "--wid",
+      "--windowed",
+      "--write-movie",
+      "--xr-mode"
+    ],
+    "help_truncated": false
+  },
+  "api_sample": {
+    "source": "installed engine extension API dump",
+    "version": "4.8.stable.official.6b1d9928d",
+    "matches": [
+      {
+        "class": "Node3D",
+        "inherits": "Node",
+        "methods": [
+          {
+            "name": "set_transform",
+            "arguments": [
+              {
+                "name": "local",
+                "type": "Transform3D"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_transform",
+            "return_value": {
+              "type": "Transform3D"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_position",
+            "arguments": [
+              {
+                "name": "position",
+                "type": "Vector3"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_position",
+            "return_value": {
+              "type": "Vector3"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_rotation",
+            "arguments": [
+              {
+                "name": "euler_radians",
+                "type": "Vector3"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_rotation",
+            "return_value": {
+              "type": "Vector3"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_rotation_degrees",
+            "arguments": [
+              {
+                "name": "euler_degrees",
+                "type": "Vector3"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_rotation_degrees",
+            "return_value": {
+              "type": "Vector3"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_rotation_order",
+            "arguments": [
+              {
+                "name": "order",
+                "type": "enum::EulerOrder"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_rotation_order",
+            "return_value": {
+              "type": "enum::EulerOrder"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_rotation_edit_mode",
+            "arguments": [
+              {
+                "name": "edit_mode",
+                "type": "enum::Node3D.RotationEditMode"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_rotation_edit_mode",
+            "return_value": {
+              "type": "enum::Node3D.RotationEditMode"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_scale",
+            "arguments": [
+              {
+                "name": "scale",
+                "type": "Vector3"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_scale",
+            "return_value": {
+              "type": "Vector3"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_quaternion",
+            "arguments": [
+              {
+                "name": "quaternion",
+                "type": "Quaternion"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_quaternion",
+            "return_value": {
+              "type": "Quaternion"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_basis",
+            "arguments": [
+              {
+                "name": "basis",
+                "type": "Basis"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_basis",
+            "return_value": {
+              "type": "Basis"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_global_transform",
+            "arguments": [
+              {
+                "name": "global",
+                "type": "Transform3D"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_global_transform",
+            "return_value": {
+              "type": "Transform3D"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "get_global_transform_interpolated",
+            "return_value": {
+              "type": "Transform3D"
+            },
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "set_global_position",
+            "arguments": [
+              {
+                "name": "position",
+                "type": "Vector3"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_global_position",
+            "return_value": {
+              "type": "Vector3"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_global_basis",
+            "arguments": [
+              {
+                "name": "basis",
+                "type": "Basis"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_global_basis",
+            "return_value": {
+              "type": "Basis"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_global_rotation",
+            "arguments": [
+              {
+                "name": "euler_radians",
+                "type": "Vector3"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_global_rotation",
+            "return_value": {
+              "type": "Vector3"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "set_global_rotation_degrees",
+            "arguments": [
+              {
+                "name": "euler_degrees",
+                "type": "Vector3"
+              }
+            ],
+            "is_static": false,
+            "is_const": false
+          },
+          {
+            "name": "get_global_rotation_degrees",
+            "return_value": {
+              "type": "Vector3"
+            },
+            "is_static": false,
+            "is_const": true
+          },
+          {
+            "name": "get_parent_node_3d",
+            "return_value": {
+              "type": "Node3D"
+            },
+            "is_static": false,
+            "is_const": true
+          }
+        ],
+        "properties": [
+          {
+            "type": "Transform3D",
+            "name": "transform",
+            "setter": "set_transform",
+            "getter": "get_transform"
+          },
+          {
+            "type": "Transform3D",
+            "name": "global_transform",
+            "setter": "set_global_transform",
+            "getter": "get_global_transform"
+          },
+          {
+            "type": "Vector3",
+            "name": "position",
+            "setter": "set_position",
+            "getter": "get_position"
+          },
+          {
+            "type": "Vector3",
+            "name": "rotation",
+            "setter": "set_rotation",
+            "getter": "get_rotation"
+          },
+          {
+            "type": "Vector3",
+            "name": "rotation_degrees",
+            "setter": "set_rotation_degrees",
+            "getter": "get_rotation_degrees"
+          },
+          {
+            "type": "Quaternion",
+            "name": "quaternion",
+            "setter": "set_quaternion",
+            "getter": "get_quaternion"
+          },
+          {
+            "type": "Basis",
+            "name": "basis",
+            "setter": "set_basis",
+            "getter": "get_basis"
+          },
+          {
+            "type": "Vector3",
+            "name": "scale",
+            "setter": "set_scale",
+            "getter": "get_scale"
+          },
+          {
+            "type": "int",
+            "name": "rotation_edit_mode",
+            "setter": "set_rotation_edit_mode",
+            "getter": "get_rotation_edit_mode"
+          },
+          {
+            "type": "int",
+            "name": "rotation_order",
+            "setter": "set_rotation_order",
+            "getter": "get_rotation_order"
+          },
+          {
+            "type": "bool",
+            "name": "top_level",
+            "setter": "set_as_top_level",
+            "getter": "is_set_as_top_level"
+          },
+          {
+            "type": "Vector3",
+            "name": "global_position",
+            "setter": "set_global_position",
+            "getter": "get_global_position"
+          },
+          {
+            "type": "Basis",
+            "name": "global_basis",
+            "setter": "set_global_basis",
+            "getter": "get_global_basis"
+          },
+          {
+            "type": "Vector3",
+            "name": "global_rotation",
+            "setter": "set_global_rotation",
+            "getter": "get_global_rotation"
+          },
+          {
+            "type": "Vector3",
+            "name": "global_rotation_degrees",
+            "setter": "set_global_rotation_degrees",
+            "getter": "get_global_rotation_degrees"
+          },
+          {
+            "type": "bool",
+            "name": "visible",
+            "setter": "set_visible",
+            "getter": "is_visible"
+          },
+          {
+            "type": "NodePath",
+            "name": "visibility_parent",
+            "setter": "set_visibility_parent",
+            "getter": "get_visibility_parent"
+          }
+        ],
+        "method_count": 71,
+        "property_count": 17
+      }
+    ],
+    "total_matches": 5
+  },
+  "broken": {
+    "status": "error",
+    "exit_code": 1,
+    "stdout": "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\n",
+    "stderr": "SCRIPT ERROR: Parse Error: Expected closing \")\" after call arguments.\n          at: GDScript::reload (res://main.gd:3)\nERROR: Failed to load script \"res://main.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:50)\n",
+    "duration_ms": 317
+  },
+  "repair": {
+    "status": "ok",
+    "path": "main.gd",
+    "sha256": "b20d62aa2231413bd0b10c9627c131875ab79f6afcdd8b7682d4c877d3130564",
+    "previous_sha256": "e7b15c95ade4cd45c73c2c2398fa4f3b555adf72856589f65d06399714559e90",
+    "bytes": 72
+  },
+  "validated": {
+    "status": "ok",
+    "exit_code": 0,
+    "stdout": "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\n",
+    "stderr": "",
+    "duration_ms": 316
+  },
+  "run": {
+    "status": "ok",
+    "exit_code": 0,
+    "stdout": "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nAI_TOOLLAB_GODOT_READY\n",
+    "stderr": "",
+    "duration_ms": 318
+  }
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.godot/
+.aitoollab/
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+export_credentials.cfg
+_site/
+*.godot.uid

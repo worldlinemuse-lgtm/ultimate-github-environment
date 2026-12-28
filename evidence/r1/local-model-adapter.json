@@ -1,0 +1,16 @@
+{
+  "status": "pass",
+  "scope": "simulated loopback endpoint, not actual Ollama/LM Studio inference",
+  "result": {
+    "text": "",
+    "toolCalls": [
+      {
+        "id": "a",
+        "name": "discover_tools",
+        "arguments": "{}"
+      }
+    ],
+    "usage": null,
+    "model": "fixture-local"
+  }
+}

@@ -1,0 +1,1 @@
+PASS: 8 scripted model replies, 7 actual native operations, real engine API query, parse error diagnosed, source fixed, validation passed, headless execution passed.

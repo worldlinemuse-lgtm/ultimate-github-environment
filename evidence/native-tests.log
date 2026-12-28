@@ -1,0 +1,10 @@
+test_discovery (__main__.NativeTests.test_discovery) ... ok
+test_http_session (__main__.NativeTests.test_http_session) ... ok
+test_no_symlink (__main__.NativeTests.test_no_symlink) ... ok
+test_paths_conflicts_and_backup (__main__.NativeTests.test_paths_conflicts_and_backup) ... ok
+test_real_godot_repair (__main__.NativeTests.test_real_godot_repair) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.839s
+
+OK

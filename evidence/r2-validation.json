@@ -1,0 +1,272 @@
+{
+  "child_output": {
+    "status": "ok",
+    "exit_code": 0,
+    "stdout_truncated": true,
+    "stderr_truncated": true,
+    "stdout_bytes": 2000000,
+    "stderr_bytes": 2000000,
+    "diagnostic_detected": false,
+    "descendant_output_pending": false,
+    "duration_ms": 69
+  },
+  "expansion": {
+    "definition": {
+      "schema": 1,
+      "id": "read_and_patch",
+      "description": "Read current source and patch unique text",
+      "inputs": {
+        "path": "string",
+        "old": "string",
+        "new": "string"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "tool": "files.read",
+          "arguments": {
+            "path": {
+              "$input": "path"
+            }
+          }
+        },
+        {
+          "id": "patch",
+          "tool": "files.patch",
+          "arguments": {
+            "path": {
+              "$input": "path"
+            },
+            "old_text": {
+              "$input": "old"
+            },
+            "new_text": {
+              "$input": "new"
+            },
+            "expected_sha256": {
+              "$step": "read.sha256"
+            }
+          }
+        }
+      ]
+    },
+    "result": {
+      "status": "ok",
+      "steps": [
+        "read",
+        "patch"
+      ],
+      "result": {
+        "status": "ok",
+        "path": "main.gd",
+        "sha256": "f2cfae530cdb426cd3dc6d503594341fab949a37a785abd3e26a22fde0221d13",
+        "previous_sha256": "b20d62aa2231413bd0b10c9627c131875ab79f6afcdd8b7682d4c877d3130564",
+        "bytes": 66
+      }
+    }
+  },
+  "export_overwrite": {
+    "status": "conflict",
+    "detail": "Export requires a new dedicated output directory; existing files were not touched"
+  },
+  "git_roundtrip": {
+    "transport": "real local Git bare remote; no live GitHub account",
+    "room_commit": {
+      "status": "ok",
+      "head": "ed33ed0ca4829d0bc8ca08765d8a5e82d3f372c2",
+      "previous_head": "2a6abbd7bb7581827b517fe2b98d4bad42167d7c",
+      "paths": [
+        "coordination/messages/2026/12/7eba765357ee4457bd33aa87ea0a360b.json"
+      ]
+    },
+    "first_sync": {
+      "status": "ok",
+      "head": "ed33ed0ca4829d0bc8ca08765d8a5e82d3f372c2",
+      "previous_head": "2a6abbd7bb7581827b517fe2b98d4bad42167d7c",
+      "mode": "fast_forward_or_current"
+    },
+    "expansion_commit": {
+      "status": "ok",
+      "head": "7d00d34b94a0c0e4d565aeed4d26ba35c4d66fb9",
+      "previous_head": "ed33ed0ca4829d0bc8ca08765d8a5e82d3f372c2",
+      "paths": [
+        "expansions/room_reader/tool.json"
+      ]
+    },
+    "second_sync": {
+      "status": "ok",
+      "head": "7d00d34b94a0c0e4d565aeed4d26ba35c4d66fb9",
+      "previous_head": "ed33ed0ca4829d0bc8ca08765d8a5e82d3f372c2",
+      "mode": "fast_forward_or_current"
+    },
+    "non_fast_forward_rejected": true,
+    "disjoint_reconciliation": {
+      "status": "ok",
+      "head": "c366ab48d26aef70e9308f78824b74e93c287698",
+      "previous_head": "9f1079042d0c9a9fe667ae6c8efe16fb28b5a59e",
+      "mode": "disjoint_merge",
+      "local_paths": 1,
+      "remote_paths": 1
+    },
+    "both_parallel_messages_preserved": true,
+    "overlap_conflict_preserved": {
+      "status": "conflict",
+      "detail": "Overlapping path changes; reconcile actual content",
+      "overlap_count": 1
+    }
+  },
+  "concurrency": {
+    "synthetic_long_export_seconds": 0.9,
+    "parallel_read_seconds": 0.000134,
+    "read_before_export_completed": true
+  },
+  "godot_bidirectional": {
+    "runtime": "real Godot",
+    "AI_response": "scripted fixture",
+    "inbound_request": {
+      "seq": 1,
+      "id": "e-600386-0",
+      "client": "demo-767",
+      "kind": "request_ai",
+      "data": {
+        "prompt": "Inspect the live scene and report its position. This request originated inside Godot."
+      },
+      "time": 1798418866.0736525
+    },
+    "before": {
+      "seq": 2,
+      "id": "e-1200832-0",
+      "client": "demo-767",
+      "kind": "command_result",
+      "data": {
+        "command_id": "cf932792ed944c1abb2b7f535152bca3",
+        "nodes": [
+          {
+            "class": "Node3D",
+            "path": ".",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_degrees": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "visible": true
+          },
+          {
+            "class": "Node",
+            "path": "@Node@2"
+          },
+          {
+            "class": "HTTPRequest",
+            "path": "@Node@2/@HTTPRequest@4"
+          },
+          {
+            "class": "Timer",
+            "path": "@Node@2/@Timer@5"
+          },
+          {
+            "class": "Timer",
+            "path": "@Node@2/@HTTPRequest@4/@Timer@3"
+          }
+        ],
+        "status": "ok",
+        "truncated": false
+      },
+      "time": 1798418866.666825
+    },
+    "change": {
+      "seq": 3,
+      "id": "e-1794168-0",
+      "client": "demo-767",
+      "kind": "command_result",
+      "data": {
+        "command_id": "c82ca9af80c942c7952c90371153425e",
+        "status": "ok",
+        "value": [
+          3.0,
+          4.0,
+          5.0
+        ]
+      },
+      "time": 1798418867.2603753
+    },
+    "after": {
+      "seq": 4,
+      "id": "e-2394345-0",
+      "client": "demo-767",
+      "kind": "command_result",
+      "data": {
+        "command_id": "f909e76bb9684165bea8075cb75cc07a",
+        "nodes": [
+          {
+            "class": "Node3D",
+            "path": ".",
+            "position": [
+              3.0,
+              4.0,
+              5.0
+            ],
+            "rotation_degrees": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "visible": true
+          },
+          {
+            "class": "Node",
+            "path": "@Node@2"
+          },
+          {
+            "class": "HTTPRequest",
+            "path": "@Node@2/@HTTPRequest@4"
+          },
+          {
+            "class": "Timer",
+            "path": "@Node@2/@Timer@5"
+          },
+          {
+            "class": "Timer",
+            "path": "@Node@2/@HTTPRequest@4/@Timer@3"
+          }
+        ],
+        "status": "ok",
+        "truncated": false
+      },
+      "time": 1798418867.8612077
+    },
+    "response_ack": {
+      "seq": 5,
+      "id": "e-2994706-0",
+      "client": "demo-767",
+      "kind": "command_result",
+      "data": {
+        "command_id": "8e9f8656623c4298b9b668c74ca4597c",
+        "status": "ok"
+      },
+      "time": 1798418868.4611664
+    }
+  },
+  "godot_bridge_process": {
+    "stdout": "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nGODOT_LIVE_CHANGED: (3.0, 4.0, 5.0)\nGODOT_AI_RESPONSE: Scripted AI fixture confirms actual live position.\n",
+    "stderr": ""
+  },
+  "sensitive_status": {
+    "excluded_count": 10,
+    "tested_names": 10
+  }
+}

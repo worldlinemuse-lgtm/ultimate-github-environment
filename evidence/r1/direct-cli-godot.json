@@ -1,0 +1,1 @@
+{"result": {"source": "installed engine extension API dump", "version": "4.8.stable.official.6b1d9928d", "matches": [{"class": "Node3D", "inherits": "Node", "methods": [{"name": "get_position", "return_value": {"type": "Vector3"}, "is_static": false, "is_const": true}], "properties": [], "method_count": 71, "property_count": 17}], "total_matches": 1}}

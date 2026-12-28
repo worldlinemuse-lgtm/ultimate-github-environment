@@ -1,0 +1,13 @@
+test_bounded_child_output (__main__.R2.test_bounded_child_output) ... ok
+test_bridge_queue_semantics (__main__.R2.test_bridge_queue_semantics) ... ok
+test_expansion_create_run_and_invalid (__main__.R2.test_expansion_create_run_and_invalid) ... ok
+test_export_guard (__main__.R2.test_export_guard) ... ok
+test_git_publish_sync_and_room (__main__.R2.test_git_publish_sync_and_room) ... ok
+test_independent_operation_concurrency (__main__.R2.test_independent_operation_concurrency) ... ok
+test_real_godot_bidirectional (__main__.R2.test_real_godot_bidirectional) ... ok
+test_sensitive_listing_and_git_status (__main__.R2.test_sensitive_listing_and_git_status) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.819s
+
+OK

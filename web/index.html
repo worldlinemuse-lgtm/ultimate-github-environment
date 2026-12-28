@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI ToolLab</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header><div class="brand"><span class="mark">⌘</span><div><strong>AI ToolLab</strong><small>Native distributed development workspace</small></div></div><div id="connection" class="status">Connecting…</div></header>
+<main>
+<aside class="sidebar">
+ <section><h2>Model connection</h2><label>Provider<select id="provider"></select></label><label>Model<input id="model" autocomplete="off"></label><label id="account-row" hidden>Account ID<input id="account" autocomplete="off"></label><label id="key-row">API key<input id="key" type="password" autocomplete="off" placeholder="Free-tier key"></label><div class="muted">Keys stay in this session. Provider plan limits still apply.</div><label>Tool calls<select id="mode"><option value="native">Native function calls</option><option value="json">Text / JSON tool calls</option></select></label><label>Output tokens<select id="cap"><option>128</option><option>256</option><option selected>512</option><option>1024</option></select></label><button id="provider-info" class="secondary">Provider setup links</button><div id="guides" hidden></div></section>
+ <section><h2>Execution environments</h2><div id="runtime">Waiting for host</div><button id="refresh" class="secondary">Refresh tools</button><button id="demo-inspect" class="secondary">Inspect Godot engine</button><label><input id="listen-godot" type="checkbox"> Handle Godot AI requests</label><div id="godot-inbox" class="muted">Waiting for native events</div><button id="room-refresh" class="secondary">Read shared AI room</button><button id="repo-status" class="secondary">Repository status</button></section>
+ <section><h2>Workspace</h2><div id="workspace" class="path muted"></div><button id="files" class="secondary">List project files</button><div id="filelist" class="filelist"></div></section>
+</aside>
+<section class="chat">
+ <div class="sectionbar"><div><h1>Development room</h1><small id="agent-status">Ready</small></div><div class="actions"><button id="export" class="secondary">Export chat</button><button id="clear" class="secondary">New chat</button></div></div>
+ <div id="messages" class="messages" aria-live="polite"></div>
+ <div class="composer"><label for="prompt">Message</label><textarea id="prompt" placeholder="Inspect the Godot project and identify the correct tooling…" rows="4"></textarea><div class="composerbar"><span id="notice" class="muted">Tools run automatically in the selected workspace.</span><button id="stop" class="secondary" disabled>Stop</button><button id="send">Send</button></div></div>
+</section>
+<aside class="details"><section class="toolhead"><h2>Native tools</h2><input id="filter" placeholder="Find a capability" aria-label="Filter tools"></section><div id="tools" class="tool-list"></div><section class="tracehead"><h2>Execution receipts</h2><button id="clear-trace" class="secondary">Clear</button></section><div id="trace" class="trace" aria-live="polite"></div></aside>
+</main>
+<script src="provider-guides.js"></script><script type="module" src="src/app.js"></script></body></html>

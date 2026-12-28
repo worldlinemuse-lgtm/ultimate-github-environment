@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "source_sha": "local-fixture",
+  "expansions": [
+    {
+      "id": "godot_inspect",
+      "description": "Inspect a Godot project and return the installed engine version.",
+      "steps": 2
+    }
+  ],
+  "invalid_count": 0
+}

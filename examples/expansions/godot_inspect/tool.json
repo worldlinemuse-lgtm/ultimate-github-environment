@@ -1,0 +1,10 @@
+{
+ "schema": 1,
+ "id": "godot_inspect",
+ "description": "Inspect a Godot project and return the installed engine version.",
+ "inputs": {"project": "string"},
+ "steps": [
+  {"id": "project", "tool": "godot.project", "arguments": {"project": {"$input": "project"}}},
+  {"id": "engine", "tool": "godot.info", "arguments": {}}
+ ]
+}

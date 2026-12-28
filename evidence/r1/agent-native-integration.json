@@ -1,0 +1,270 @@
+{
+  "provider": "scripted model fixture; no live inference",
+  "rounds": 8,
+  "actual_operations": 7,
+  "response": {
+    "status": "final",
+    "text": "Verified repair and headless scene execution.",
+    "calls": 7,
+    "rounds": 8
+  },
+  "receipts": [
+    {
+      "tool": "discover",
+      "result": {
+        "tools": [
+          {
+            "name": "godot.info",
+            "description": "Detect real Godot version and command-line flags from installed executable.",
+            "parameters": {},
+            "requires": "godot",
+            "available": true
+          },
+          {
+            "name": "godot.api",
+            "description": "Find installed-engine class, property or method metadata; no fabricated API.",
+            "parameters": {
+              "query": "class or method name",
+              "limit": "optional integer"
+            },
+            "requires": "godot",
+            "available": true
+          },
+          {
+            "name": "godot.project",
+            "description": "Inspect project configuration and source files.",
+            "parameters": {
+              "project": "directory, optional '.'"
+            },
+            "requires": "godot",
+            "available": true
+          },
+          {
+            "name": "godot.check",
+            "description": "Validate GDScript via actual Godot compiler and return diagnostics.",
+            "parameters": {
+              "project": "directory",
+              "script": "workspace-relative .gd"
+            },
+            "requires": "godot",
+            "available": true
+          },
+          {
+            "name": "godot.import",
+            "description": "Headless project import; returns actual resource diagnostics.",
+            "parameters": {
+              "project": "optional directory"
+            },
+            "requires": "godot",
+            "available": true
+          },
+          {
+            "name": "godot.run",
+            "description": "Headless smoke run of the main scene for a bounded frame count.",
+            "parameters": {
+              "project": "optional directory",
+              "frames": "optional integer"
+            },
+            "requires": "godot",
+            "available": true
+          },
+          {
+            "name": "godot.export",
+            "description": "Export via real project preset; requires matching export templates.",
+            "parameters": {
+              "project": "directory",
+              "preset": "name",
+              "output": "project-relative destination in workspace"
+            },
+            "requires": "godot",
+            "available": true
+          },
+          {
+            "name": "files.list",
+            "description": "List project files (bounded; excludes internal and secret paths).",
+            "parameters": {
+              "path": "directory, optional '.'"
+            },
+            "requires": null,
+            "available": true
+          },
+          {
+            "name": "files.read",
+            "description": "Read source with line window and SHA-256 for safe update.",
+            "parameters": {
+              "path": "file",
+              "start": "optional integer",
+              "lines": "optional integer"
+            },
+            "requires": null,
+            "available": true
+          },
+          {
+            "name": "files.search",
+            "description": "Search source lines for literal query.",
+            "parameters": {
+              "query": "string",
+              "path": "optional directory"
+            },
+            "requires": null,
+            "available": true
+          },
+          {
+            "name": "files.write",
+            "description": "Write/create project text atomically. Supply SHA-256 returned by read, null for new.",
+            "parameters": {
+              "path": "file",
+              "content": "complete UTF-8 content",
+              "expected_sha256": "string or null"
+            },
+            "requires": null,
+            "available": true
+          },
+          {
+            "name": "files.patch",
+            "description": "Replace one unique exact text fragment using file SHA-256, preserving untouched bytes.",
+            "parameters": {
+              "path": "file",
+              "old_text": "exact text occurring once",
+              "new_text": "replacement",
+              "expected_sha256": "current file hash"
+            },
+            "requires": null,
+            "available": true
+          },
+          {
+            "name": "git.status",
+            "description": "Inspect local Git status; no network or pushes.",
+            "parameters": {},
+            "requires": "git",
+            "available": true
+          },
+          {
+            "name": "git.diff",
+            "description": "Inspect local tracked changes against HEAD.",
+            "parameters": {},
+            "requires": "git",
+            "available": true
+          },
+          {
+            "name": "ultra.find",
+            "description": "Query real PowerShell Ultra command discovery and status; read-only bridge.",
+            "parameters": {
+              "query": "optional search text"
+            },
+            "requires": "ultra",
+            "available": false
+          }
+        ],
+        "runtime": {
+          "godot": true,
+          "git": true,
+          "powershell_ultra": false
+        },
+        "workspace": "/tmp/tmp.h34rJ72KOt"
+      }
+    },
+    {
+      "tool": "godot.api",
+      "result": {
+        "source": "installed engine extension API dump",
+        "version": "4.8.stable.official.6b1d9928d",
+        "matches": [
+          {
+            "class": "Node3D",
+            "inherits": "Node",
+            "methods": [
+              {
+                "name": "get_position",
+                "return_value": {
+                  "type": "Vector3"
+                },
+                "is_static": false,
+                "is_const": true
+              }
+            ],
+            "properties": [],
+            "method_count": 71,
+            "property_count": 17
+          }
+        ],
+        "total_matches": 1
+      }
+    },
+    {
+      "tool": "godot.check",
+      "result": {
+        "status": "error",
+        "exit_code": 1,
+        "stdout": "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\n",
+        "stderr": "SCRIPT ERROR: Parse Error: Expected closing \")\" after call arguments.\n          at: GDScript::reload (res://main.gd:3)\nERROR: Failed to load script \"res://main.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:50)\n",
+        "duration_ms": 215
+      }
+    },
+    {
+      "tool": "files.read",
+      "result": {
+        "path": "main.gd",
+        "sha256": "e7b15c95ade4cd45c73c2c2398fa4f3b555adf72856589f65d06399714559e90",
+        "total_lines": 3,
+        "start": 1,
+        "content": "extends Node3D\nfunc _ready() -> void:\n\tprint(\"BROKEN\"\n",
+        "truncated": false
+      }
+    },
+    {
+      "tool": "files.write",
+      "result": {
+        "status": "ok",
+        "path": "main.gd",
+        "sha256": "b20d62aa2231413bd0b10c9627c131875ab79f6afcdd8b7682d4c877d3130564",
+        "previous_sha256": "e7b15c95ade4cd45c73c2c2398fa4f3b555adf72856589f65d06399714559e90",
+        "bytes": 72
+      }
+    },
+    {
+      "tool": "godot.check",
+      "result": {
+        "status": "ok",
+        "exit_code": 0,
+        "stdout": "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\n",
+        "stderr": "",
+        "duration_ms": 316
+      }
+    },
+    {
+      "tool": "godot.run",
+      "result": {
+        "status": "ok",
+        "exit_code": 0,
+        "stdout": "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nAI_TOOLLAB_GODOT_READY\n",
+        "stderr": "",
+        "duration_ms": 265
+      }
+    }
+  ],
+  "events": [
+    "model-request",
+    "tool-start",
+    "tool-result",
+    "model-request",
+    "tool-start",
+    "tool-result",
+    "model-request",
+    "tool-start",
+    "tool-result",
+    "model-request",
+    "tool-start",
+    "tool-result",
+    "model-request",
+    "tool-start",
+    "tool-result",
+    "model-request",
+    "tool-start",
+    "tool-result",
+    "model-request",
+    "tool-start",
+    "tool-result",
+    "model-request"
+  ]
+}

@@ -1,0 +1,380 @@
+{
+  "name": "AI ToolLab R2 Repository-Native Bridge Candidate",
+  "base": "R1 47cdee7cff8771f3de4e75bbde6ad455d27eae4b189db3fbe6446a4a054d4db3",
+  "built_in_native_tools": 25,
+  "test_scope": {
+    "r2_tests": 8,
+    "r1_native_regression": 5,
+    "agent_integration": "pass scripted model / real native execution",
+    "godot_runtime_bridge": "pass actual engine",
+    "godot_editor_bridge": "pass actual headless editor",
+    "git_roundtrip": "pass actual local bare remote and two clones",
+    "github_live": "not tested",
+    "pages_live": "not deployed",
+    "windows_r2": "not tested",
+    "browser_render": "not tested",
+    "linux_container": "not built"
+  },
+  "files": [
+    {
+      "path": ".devcontainer/devcontainer.json",
+      "bytes": 328,
+      "sha256": "e6484733451829d0f62e373169f35f19f0cc5c28b2fd6e7d001366b0892e742d"
+    },
+    {
+      "path": ".github/workflows/pages.yml",
+      "bytes": 795,
+      "sha256": "5bda02f811edf0120c15ee852c7762db280e2233c109d1561bf411b3b8ec7050"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 111,
+      "sha256": "d6c72fd3b14204937e11a5d193d48c39582c994d6181016017f5b85fe8be9853"
+    },
+    {
+      "path": "Dockerfile",
+      "bytes": 418,
+      "sha256": "4dcef8011caf9939a10a90601fedcb94c5a9564485227f38f02dfd6583d3b4ba"
+    },
+    {
+      "path": "README.md",
+      "bytes": 11857,
+      "sha256": "1cd98c32d4a5e60ce42d0f9fb68cd78f8acfb5521fbec46319b401f3192e64e4"
+    },
+    {
+      "path": "Start-Lab.ps1",
+      "bytes": 652,
+      "sha256": "65ea71c1b4f6ccc8983cdd975e2fb1fcb8d9589d3570f7f9841982d02a1628df"
+    },
+    {
+      "path": "demo/addons/ai_toollab/bridge.gd",
+      "bytes": 3448,
+      "sha256": "bedbecf2d910c2fa5add6cd2ebda76547afdde86c6e40075a72cec3580badbd8"
+    },
+    {
+      "path": "demo/addons/ai_toollab/plugin.cfg",
+      "bytes": 165,
+      "sha256": "390bea1bd7eb1a1e3aa6f4ae8829d44d879afb9ddbe87f589a27b1758ddf7c8e"
+    },
+    {
+      "path": "demo/addons/ai_toollab/plugin.gd",
+      "bytes": 2574,
+      "sha256": "ed84db7b77e5e92c7a9b36b64262e2b75e7b8bfb607f17cb6808c6140a7a8444"
+    },
+    {
+      "path": "demo/addons/ai_toollab/scene_tools.gd",
+      "bytes": 2441,
+      "sha256": "cfd130289b21535ebc44d600fa0adf17b3d9ffdf57094514f0ceb46451d9539c"
+    },
+    {
+      "path": "demo/live_demo.gd",
+      "bytes": 1472,
+      "sha256": "871052cb7860a67343b52648d49ad952f2c201c54c4eadad0e66227944844867"
+    },
+    {
+      "path": "demo/live_demo.tscn",
+      "bytes": 160,
+      "sha256": "7f3bbe2db416c2cef36d7d808dfcfcde566def063a285bc2ca0c26249ff1cdba"
+    },
+    {
+      "path": "demo/main.gd",
+      "bytes": 72,
+      "sha256": "b20d62aa2231413bd0b10c9627c131875ab79f6afcdd8b7682d4c877d3130564"
+    },
+    {
+      "path": "demo/main.tscn",
+      "bytes": 158,
+      "sha256": "7484535bf8aeb3f40775b4aad97ade292113ed0fb98401d47f489ee23f75c289"
+    },
+    {
+      "path": "demo/project.godot",
+      "bytes": 246,
+      "sha256": "494b969e1342c754cadeec3b8509de657cc14cc2ca741a5485e07b13ab302a2b"
+    },
+    {
+      "path": "docs/R2-ARCHITECTURE.md",
+      "bytes": 3216,
+      "sha256": "1779a9d388fc21c8c5a36fa715e2a2b8f4104b7908489050cc03e198b7616e19"
+    },
+    {
+      "path": "docs/history/R1-ARCHITECTURE.md",
+      "bytes": 2426,
+      "sha256": "2c47421e0aa3c793de70d4356c89f49d335f157d5a386f1ce89611f814041b41"
+    },
+    {
+      "path": "docs/history/R1-README.md",
+      "bytes": 9634,
+      "sha256": "a6d7302e4128a56c521f5922d8b6176bd197339c049024933df5756f4bc0562e"
+    },
+    {
+      "path": "evidence/agent-native-integration.json",
+      "bytes": 12295,
+      "sha256": "bf29535ad0257334b3ac397e7a6ea067826d22fd439a75c3e6f0c46dce115dbc"
+    },
+    {
+      "path": "evidence/agent-native-tests.log",
+      "bytes": 166,
+      "sha256": "253b65e5284773d3f8530d19e8b223f75f28ca20a07b492bb77c22b3e59d9677"
+    },
+    {
+      "path": "evidence/agent-tests.log",
+      "bytes": 127,
+      "sha256": "328cfbc82c10e70f54c43991bc668ab5bd98b7d3bd8338c4d1a945ccb9e8545c"
+    },
+    {
+      "path": "evidence/editor-bridge-tests.log",
+      "bytes": 124,
+      "sha256": "c0052eccbb45e34f6db8b03daed2c20e434d2f0742488303a6dd924543b34d2b"
+    },
+    {
+      "path": "evidence/editor-bridge.json",
+      "bytes": 4465,
+      "sha256": "c11b991344115e567dab81bf951d1d5db5038b613811b3392d0b46eb7375812a"
+    },
+    {
+      "path": "evidence/godot-native-repair.json",
+      "bytes": 15082,
+      "sha256": "853aa0fd7a2bb4fcffae540709565ddfba3154c3e1c029a156f718bdd9fbd302"
+    },
+    {
+      "path": "evidence/native-tests.log",
+      "bytes": 456,
+      "sha256": "35edc83eac537223abd03bcbb5d34b6b8eb534d710290a5111331490f7f1bf5d"
+    },
+    {
+      "path": "evidence/pages-registry-fixture.json",
+      "bytes": 242,
+      "sha256": "4545adb4723331c923acff94ac0908518f4b19c2bcceed422ff911e592cdf402"
+    },
+    {
+      "path": "evidence/r1/agent-native-integration.json",
+      "bytes": 8305,
+      "sha256": "6dc0e77c4d8ab544c327eb0fc9b937a25725111d0b8a67519a2ee252d347157d"
+    },
+    {
+      "path": "evidence/r1/agent-native-tests.log",
+      "bytes": 166,
+      "sha256": "253b65e5284773d3f8530d19e8b223f75f28ca20a07b492bb77c22b3e59d9677"
+    },
+    {
+      "path": "evidence/r1/agent-tests.log",
+      "bytes": 127,
+      "sha256": "328cfbc82c10e70f54c43991bc668ab5bd98b7d3bd8338c4d1a945ccb9e8545c"
+    },
+    {
+      "path": "evidence/r1/browser-tests.log",
+      "bytes": 5741,
+      "sha256": "4509840f9bf831c65d71630768eccb471349351c6f42ac138169694cb4185e62"
+    },
+    {
+      "path": "evidence/r1/direct-cli-godot.json",
+      "bytes": 354,
+      "sha256": "e466614b0eb843d3f0d03e000a782b88c485c50b53ee39cb39fe6af0a320982c"
+    },
+    {
+      "path": "evidence/r1/godot-native-repair.json",
+      "bytes": 14337,
+      "sha256": "7c181494d4eb0a55fac53cd66de849da034cc4f699e434bc6e0249ab4df38637"
+    },
+    {
+      "path": "evidence/r1/local-model-adapter.json",
+      "bytes": 307,
+      "sha256": "af5db727d6a6b1f55818ea120ed87bb051c7db691db7f09f2bcd86478f653281"
+    },
+    {
+      "path": "evidence/r1/native-tests.log",
+      "bytes": 456,
+      "sha256": "49a8899db5c23c78bb25bc529373caf4f5b99f461e0559f0904963025dd1f61d"
+    },
+    {
+      "path": "evidence/r1/static-ui.json",
+      "bytes": 105,
+      "sha256": "07caa5933f35b2174e1f5d6e0e3871d90b05d2ccac11fa257e003462d97437da"
+    },
+    {
+      "path": "evidence/r2-tests.log",
+      "bytes": 762,
+      "sha256": "37000975303813a8aae8bd7f5870c59396c43443dc39717fcf5f2396f62833b5"
+    },
+    {
+      "path": "evidence/r2-validation.json",
+      "bytes": 6978,
+      "sha256": "b15869e94c4688e81ccf2df8c55ac10330ac9edcf7e35db32e6a4e52ce804941"
+    },
+    {
+      "path": "evidence/static-ui.json",
+      "bytes": 78,
+      "sha256": "b1bc675d62bd9c1a283638647b9a3e11d1ec4c911b993724c447a91463263a56"
+    },
+    {
+      "path": "examples/expansions/godot_inspect/tool.json",
+      "bytes": 328,
+      "sha256": "9f0656069bde46f6610fccad94bc0ac8a1639ce6b0afb1de42e99ff39fda8f70"
+    },
+    {
+      "path": "godot-addon/addons/ai_toollab/bridge.gd",
+      "bytes": 3448,
+      "sha256": "bedbecf2d910c2fa5add6cd2ebda76547afdde86c6e40075a72cec3580badbd8"
+    },
+    {
+      "path": "godot-addon/addons/ai_toollab/plugin.cfg",
+      "bytes": 165,
+      "sha256": "390bea1bd7eb1a1e3aa6f4ae8829d44d879afb9ddbe87f589a27b1758ddf7c8e"
+    },
+    {
+      "path": "godot-addon/addons/ai_toollab/plugin.gd",
+      "bytes": 2574,
+      "sha256": "ed84db7b77e5e92c7a9b36b64262e2b75e7b8bfb607f17cb6808c6140a7a8444"
+    },
+    {
+      "path": "godot-addon/addons/ai_toollab/scene_tools.gd",
+      "bytes": 2441,
+      "sha256": "cfd130289b21535ebc44d600fa0adf17b3d9ffdf57094514f0ceb46451d9539c"
+    },
+    {
+      "path": "native/UltraAdapter.ps1",
+      "bytes": 724,
+      "sha256": "1d2380249d9795d49e348ea93fb54a3cae36b1afa7df6e0d2b3781c3add84ee4"
+    },
+    {
+      "path": "native/bridge.py",
+      "bytes": 4956,
+      "sha256": "18e8e985b12889d04d223372572ce98def21229f23d7abd147e49937fde38979"
+    },
+    {
+      "path": "native/cli.py",
+      "bytes": 1089,
+      "sha256": "088c855ee5b1b066f7e5d4ade96156d4e801311c95307431ae6fa46b4d55f585"
+    },
+    {
+      "path": "native/engine.py",
+      "bytes": 26689,
+      "sha256": "4e240fcc4da14b8ed5b4eb284a78edda919c2751837f66bea27c49f4f70baf90"
+    },
+    {
+      "path": "native/extension_registry.py",
+      "bytes": 4814,
+      "sha256": "104156b535c6a318062d11c4f4210f8b9671505bee46e05adf10d0dce2236835"
+    },
+    {
+      "path": "native/repository.py",
+      "bytes": 9562,
+      "sha256": "93d2accf5c2a432cd1c355c8b97a9e5e8ca5e68aa2b423ed3b270c6d2b72cc09"
+    },
+    {
+      "path": "native/server.py",
+      "bytes": 7641,
+      "sha256": "01a8054411f570025bd6e027212cac25d6d9358db750f5ee8b11764516a15bfb"
+    },
+    {
+      "path": "pages/build_registry.py",
+      "bytes": 1233,
+      "sha256": "298918c7268ed63a95b2a1a23a056adfebf426b7e14459ef26c071e3d01a50fa"
+    },
+    {
+      "path": "pages/index.html",
+      "bytes": 529,
+      "sha256": "5bb02b19594978494ad1533e9f0116ae5a273a6d0ba8648b89f34d73f642375a"
+    },
+    {
+      "path": "pages/registry.js",
+      "bytes": 782,
+      "sha256": "747c596d20d09976bcc911703bd02a5d5ddf40451d1e9803bec02fee4ef963ed"
+    },
+    {
+      "path": "pages/style.css",
+      "bytes": 298,
+      "sha256": "0094a93271fb4b3b55df4111e8281c7af3fcfe83129054debe5cb17cf1de8781"
+    },
+    {
+      "path": "powershell/PowerShellUltra.ToolLab.psm1",
+      "bytes": 2278,
+      "sha256": "72b0ded371c42b6a3a52e680067c2b3f3aaa386ef45e90b29331a476c19baed2"
+    },
+    {
+      "path": "start-lab.sh",
+      "bytes": 180,
+      "sha256": "77d6dba3be802b3be60e4a96dcccc166d0ba1c15459562353194bc086932bbd3"
+    },
+    {
+      "path": "tests/browser_smoke.py",
+      "bytes": 5363,
+      "sha256": "b7aef5e6638eaf36fde3798f98dc3a71b84f2b0de80d6cb853f7127536c5d1f8"
+    },
+    {
+      "path": "tests/integration_agent_native.mjs",
+      "bytes": 2672,
+      "sha256": "7c976412c64a76a47ff548b6abfc95852df1bea367c2b9d64b368c4f346142f3"
+    },
+    {
+      "path": "tests/test_agent.mjs",
+      "bytes": 2033,
+      "sha256": "3df6c7d724c79c700f45b853c0f5a48f24553f713b90f6aeb275bb3b0991bb49"
+    },
+    {
+      "path": "tests/test_editor_bridge.py",
+      "bytes": 2984,
+      "sha256": "3723ea742ea4e6db3c24c9cd9edcd2ef630e3d099e897169238d176c07f9a921"
+    },
+    {
+      "path": "tests/test_native.py",
+      "bytes": 4671,
+      "sha256": "c1b3218feb849eb09dec8537620725abf306a43a0f2f8277daf84f64cf35a087"
+    },
+    {
+      "path": "tests/test_r2.py",
+      "bytes": 12308,
+      "sha256": "6dfe74e45ec00ec1f5fcba0f60e1a36d2ed76e31df9c42b642b9ce7d2cea875f"
+    },
+    {
+      "path": "web/index.html",
+      "bytes": 3252,
+      "sha256": "016157b8268744b22d173ca02b08491380e82c452dcb812050f801ac8284c255"
+    },
+    {
+      "path": "web/package.json",
+      "bytes": 33,
+      "sha256": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428"
+    },
+    {
+      "path": "web/provider-guides.js",
+      "bytes": 8426,
+      "sha256": "70f4e690c38c1d4719fbba5b20def866606f18a1af35e4a98510e1f17b3bec7e"
+    },
+    {
+      "path": "web/src/agent.js",
+      "bytes": 5848,
+      "sha256": "b93c2089884edb00199873521be2f83ede519ea1181bd912d301f205c71a984c"
+    },
+    {
+      "path": "web/src/app.js",
+      "bytes": 11170,
+      "sha256": "8bdf60a3fd32282f03c1e09a8a2c8a8868f0d1f9bb7b69337ec1a96f95f32325"
+    },
+    {
+      "path": "web/src/bounded-response.js",
+      "bytes": 2244,
+      "sha256": "5a25d1f555030a7854c30165ebd424282d09521e3e63b75e2fb3a71730a0a247"
+    },
+    {
+      "path": "web/src/core.js",
+      "bytes": 1161,
+      "sha256": "abcd27210a86d5062801cb7bc9df2f0ae3260b83fd0fa5e0d3f82b4ed6cd4f42"
+    },
+    {
+      "path": "web/src/model-request-settings.js",
+      "bytes": 427,
+      "sha256": "69e46fad976516836c32773214020693d7c0c3cb0bee523423e8a921087aa411"
+    },
+    {
+      "path": "web/src/provider-api.js",
+      "bytes": 11719,
+      "sha256": "5731707eb0d2ca994928ecbe9b73a486a8c61987c20ba4d699a114d838a295bf"
+    },
+    {
+      "path": "web/styles.css",
+      "bytes": 5198,
+      "sha256": "893b30933747edf417b0cf42885265db3a5226d3cb29fd01d64d567703756dfd"
+    }
+  ]
+}

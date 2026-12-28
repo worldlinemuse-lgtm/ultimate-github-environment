@@ -1,0 +1,8 @@
+{
+  "name": "AI ToolLab Linux",
+  "build": {"dockerfile": "../Dockerfile", "context": ".."},
+  "forwardPorts": [8765],
+  "portsAttributes": {"8765": {"label": "ToolLab native loopback", "onAutoForward": "ignore", "visibility": "private"}},
+  "remoteUser": "toollab",
+  "postCreateCommand": "python3 -m py_compile native/*.py"
+}
