@@ -21,7 +21,7 @@ CMD ["python3","native/server.py","--workspace",".","--no-browser"]
 FROM runtime AS test
 USER root
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
-RUN python3 -m venv /opt/testenv && /opt/testenv/bin/pip install playwright==1.55.0 && /opt/testenv/bin/playwright install --with-deps chromium && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN python3 -m venv /opt/testenv && /opt/testenv/bin/pip install playwright==1.55.0 && /opt/testenv/bin/playwright install --with-deps chromium && apt-get install -y --no-install-recommends xauth libgl1-mesa-dri && apt-get clean && rm -rf /var/lib/apt/lists/*
 ENV PATH="/opt/testenv/bin:${PATH}"
 USER toollab
 
