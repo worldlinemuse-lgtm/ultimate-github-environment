@@ -41,9 +41,10 @@ export async function work({origin,actor,provider,model,mode='native',publish=fa
   catch{continue;}
   if(!['schema','id','author','target','prompt','created_at'].every(k=>committed[k]===job[k]))continue;
   const commit=head,tools=[];
-  let text,status;
+  let text,status,lastToolFailed=false;
   try{
    const result=await runAgent({history:[{role:'user',content:'Repository inspection task for '+actor+'. Inspect commit '+commit+'. Do not execute repository scripts or make changes. Report findings and evidence. Task:\n'+job.prompt}],mode,maxRounds:7,maxCalls:12,
+    onEvent:event=>{if(event.type==="tool-result"){const r=event.result;lastToolFailed=Boolean(r?.error||r?.status&&!["ok","no_change"].includes(r.status));}},
     call:(messages,options)=>api('local-model',{provider,model,messages,tools:options.toolChoice==='none'?null:options.tools,max_tokens:1024}),
     execute:async ({endpoint,body})=>{
      if(endpoint==='discover'){
@@ -59,7 +60,7 @@ export async function work({origin,actor,provider,model,mode='native',publish=fa
      tools.push(body.name);
      return api(endpoint,body);
     }});
-   status=result.status==='final'&&result.text?.trim()?'completed':'failed';
+   status=result.status==='final'&&result.text?.trim()&&!lastToolFailed?'completed':'failed';
    text=(result.text||'Model stopped without a final response.').slice(0,12000);
   }catch(e){
    status='failed';text='Worker inference or transport failed: '+String(e.message).slice(0,300);

@@ -18,7 +18,9 @@ class Model(BaseHTTPRequestHandler):
         model=body["model"]
         messages=body["messages"]
         history=[x for x in messages if x["role"]=="tool"]
-        if len(history)>=2:
+        if model=="gamma-fixture" and history:
+            answer={"content":"Unable to complete the tool call."}
+        elif len(history)>=2:
             receipt=json.loads(history[-1]["content"])
             assert receipt["result"]==[42],receipt
             answer={"content":model+" inspected arithmetic; result 42."}
@@ -39,34 +41,37 @@ with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1",0),M
     (seed/"hello.txt").write_text("42\n")
     git(seed,"add",".");git(seed,"commit","-m","initial")
     git(seed,"remote","add","origin",str(origin));git(seed,"push","origin","main")
-    for actor in ("alpha","beta"):
+    for actor in ("alpha","beta","gamma"):
         r=Engine(seed,allow_local_remote=True).invoke("tasks.submit",dict(author="test",target=actor,prompt="Independently calculate 6*7"))
         assert r["status"]=="ok"
-    git(seed,"add","coordination");git(seed,"commit","-m","two tasks");git(seed,"push","origin","main")
+    git(seed,"add","coordination");git(seed,"commit","-m","three tasks");git(seed,"push","origin","main")
     server.LOCAL_PROVIDERS["local-ollama"]=f"http://127.0.0.1:{fixture.server_port}/v1/chat/completions"
     threading.Thread(target=fixture.serve_forever,daemon=True).start()
-    # Clone both before either writes anything.
-    for actor in ("alpha","beta"):
+    # Clone all workers before any writes a receipt.
+    for actor in ("alpha","beta","gamma"):
         git(base,"clone",str(origin),actor);identity(base/actor)
-    for actor in ("alpha","beta"):
+    for actor in ("alpha","beta","gamma"):
         engine=Engine(base/actor,allow_local_remote=True)
         with Server(("127.0.0.1",0),engine) as host:
             threading.Thread(target=host.serve_forever,daemon=True).start()
             command=["node",str(ROOT/"scripts/worker.mjs"),"--origin",host.origin,"--actor",actor,"--model",actor+"-fixture","--sync","--publish"]
             try:
                 r=subprocess.run(command,capture_output=True,text=True,check=True,timeout=60)
-                assert json.loads(r.stdout)["receipts"][0]["status"]=="completed",r.stdout
+                assert json.loads(r.stdout)["receipts"][0]["status"]==("failed" if actor=="gamma" else "completed"),r.stdout
                 again=subprocess.check_output(command,text=True,timeout=60)
                 assert json.loads(again)["receipts"]==[],again
             finally:host.shutdown()
     git(seed,"pull","--ff-only","origin","main")
     tasks=Engine(seed).invoke("tasks.list",{})["tasks"]
     assert not (seed/"should-not-exist.txt").exists()
-    assert len(tasks)==2 and all(t["state"]=="completed" for t in tasks),tasks
+    assert len(tasks)==3 and all(t["state"]==("failed" if t["target"]=="gamma" else "completed") for t in tasks),tasks
     for t in tasks:
         data=json.loads((seed/t["receipts"][0]["path"]).read_text())
         assert data["model"]==t["target"]+"-fixture"
-        assert data["tools"]==["lab.calculate"]
-        assert "result 42" in data["text"]
+        if t["target"]=="gamma":
+            assert data["tools"]==[] and "Unable" in data["text"]
+        else:
+            assert data["tools"]==["lab.calculate"]
+            assert "result 42" in data["text"]
     fixture.shutdown()
-    print("PASS two named workers, two scripted model identities, real tool call and Git-published task results, no repeat on restart")
+    print("PASS two successful named workers and one failed worker, independent scripted model identities, real tools and Git-published results, no repeat on restart")

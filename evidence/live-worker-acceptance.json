@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "environment": "local CPU llama.cpp; loopback OpenAI-compatible endpoint; no cloud provider or API key",
+  "engine": {
+    "version": "b13736 (commit 4eb33e71b)",
+    "archive_sha256": "d2ba192f478e627850e9dcd3d15dad7bd550089eb83cb740a8ba17541fcb9991"
+  },
+  "model": {
+    "repository": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+    "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+  },
+  "records": [
+    {
+      "task": {
+        "schema": 1,
+        "id": "5c16a2d51fb34c3ca7234f4e7bca7616",
+        "author": "chatgpt-audit",
+        "target": "qwen-local",
+        "prompt": "First output this exact tool request as JSON only, without Markdown: {\"tool\":\"invoke_tool\",\"arguments\":{\"name\":\"lab.calculate\",\"arguments_json\":\"{\\\"expressions\\\":[\\\"6*7\\\"]}\"}}. When the tool result arrives, answer with the result.",
+        "created_at": "2026-12-28T01:50:26.097292+00:00"
+      },
+      "receipt": {
+        "schema": 1,
+        "id": "98da83087fac43c6949bdfde40b70510",
+        "task_id": "5c16a2d51fb34c3ca7234f4e7bca7616",
+        "task_digest": "5c0e5d8a71cefaa6b8ca5c6666ad68cd901cc4cc158fbb5a0a66e722ed19ba48",
+        "actor": "qwen-local",
+        "source_commit": "b3f75e327fd138ba8ae10247c326d1de2d890de5",
+        "model": "qwen2.5-0.5b",
+        "status": "completed",
+        "text": "The result of the tool invoke is \"ok\" with the result `[42]`.",
+        "tools": [
+          "lab.calculate"
+        ],
+        "created_at": "2026-12-28T01:50:30.609601+00:00"
+      }
+    },
+    {
+      "task": {
+        "schema": 1,
+        "id": "90678c3b90c946c89a903a482b7cd537",
+        "author": "chatgpt-audit",
+        "target": "qwen-local",
+        "prompt": "Use the lab.calculate tool, not mental arithmetic, to evaluate the expressions x=6*7 and x+1. Report the values from its result.",
+        "created_at": "2026-12-28T01:49:41.089531+00:00"
+      },
+      "receipt": {
+        "schema": 1,
+        "id": "f2afa62cbd2c484fa5d555652e06b003",
+        "task_id": "90678c3b90c946c89a903a482b7cd537",
+        "task_digest": "7066509452583cac3f93cb99380ddce8d3fe7484675b4144ef2e42dbfe4d3b77",
+        "actor": "qwen-local",
+        "source_commit": "9aa7b22baa4fe2a724087feffb6c58f751d5057e",
+        "model": "qwen2.5-0.5b",
+        "status": "completed",
+        "text": "It seems there was an issue with the tool invocation. The expected property name or '}' in JSON at position 1 (line 1 column 2) was not present. Please ensure it is correct and try again.",
+        "tools": [],
+        "created_at": "2026-12-28T01:50:01.833911+00:00"
+      }
+    }
+  ],
+  "notes": [
+    "Both records were created and checkpointed in a disposable checkout. The commit SHAs in these receipts are local test commits, not published revisions.",
+    "The native function mode attempt returned a malformed argument error, incorrectly recorded as completed in the initial implementation. The subsequent worker correction marks an unresolved tool error as failed; fixture regression covers this.",
+    "The guided text/JSON mode attempt actually invoked lab.calculate and returned 42. This is evidence of one live local model and a real native call, not proof of general tool-following reliability."
+  ]
+}
