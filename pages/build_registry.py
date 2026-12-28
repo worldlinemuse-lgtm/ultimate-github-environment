@@ -9,6 +9,8 @@ from engine import Engine
 ASSETS = ["styles.css", "provider-guides.js", *("src/"+name+".js" for name in
           ["agent","app","bounded-response","core","model-request-settings","provider-api"])]
 
+ASSETS += ["src/lab/"+name+".js" for name in ("data-parse","data-tools","snapshot-diff","expression-repl","dispatch")]
+
 def build(root, out, sha):
     engine = Engine(root)
     found, errors = engine.expansions.scan()
@@ -19,7 +21,7 @@ def build(root, out, sha):
     out.mkdir(parents=True, exist_ok=True)
     for name in ASSETS:
         dest = out/name
-        dest.parent.mkdir(exist_ok=True)
+        dest.parent.mkdir(exist_ok=True,parents=True)
         shutil.copyfile(ROOT/"web"/name, dest)
     html = (ROOT/"web/index.html").read_text(encoding="utf-8")
     (out/"index.html").write_text(html.replace("<body>",'<body data-pages="true">'), encoding="utf-8")

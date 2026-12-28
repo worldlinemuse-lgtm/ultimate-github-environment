@@ -4,6 +4,7 @@ import json,re,inspect
 from pathlib import Path
 ID=re.compile(r"^[a-z][a-z0-9_-]{0,47}$")
 SAFE={"files.list","files.read","files.search","files.write","files.patch","godot.info","godot.api","godot.project","godot.check","godot.import","godot.run","godot.export","git.status","git.diff","room.post","room.list","godot.live_clients","godot.live_command","godot.events"}
+SAFE.update({"lab.stats","lab.transform","lab.group","lab.diff","lab.calculate"})
 TYPES={"string":str,"integer":int,"boolean":bool,"object":dict,"array":list,"number":(int,float),"null":type(None)}
 def validate(m):
  if not isinstance(m,dict) or set(m)!={"schema","id","description","inputs","steps"} or m["schema"]!=1:raise ValueError("Expansion must have schema=1, id, description, inputs, steps")

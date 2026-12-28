@@ -19,8 +19,15 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         def respond(route):
             headers={"access-control-allow-origin":origin,"access-control-allow-headers":"authorization,content-type","access-control-allow-methods":"POST,OPTIONS"}
             if route.request.method=="OPTIONS":return route.fulfill(status=204,headers=headers)
-            assert "tools" not in route.request.post_data_json
-            route.fulfill(headers=headers,json={"choices":[{"message":{"content":"Cloud fixture received."}}]})
+            body=route.request.post_data_json
+            if "tools" not in body:
+                message={"content":"Cloud fixture received."}
+            elif body["messages"][-1]["role"]=="tool":
+                assert json.loads(body["messages"][-1]["content"])["result"]==[42]
+                message={"content":"Browser Lab returned 42."}
+            else:
+                message={"tool_calls":[{"id":"lab","type":"function","function":{"name":"invoke_tool","arguments":json.dumps({"name":"lab.calculate","arguments_json":"{\"expressions\":[\"6*7\"]}"})}}]}
+            route.fulfill(headers=headers,json={"choices":[{"message":message}]})
         page.route("https://api.groq.com/**",respond)
         page.goto(origin+"/project/")
         page.locator("#workspace a").wait_for()
@@ -31,6 +38,13 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         page.fill("#prompt","What is available?")
         page.click("#send")
         page.locator(".assistant").filter(has_text="Cloud fixture received.").wait_for()
+        page.select_option("#lab-tool","lab.calculate")
+        page.click("#lab-run")
+        page.locator("#trace summary").filter(has_text="lab.calculate").first.wait_for()
+        page.select_option("#mode","native")
+        page.fill("#prompt","Calculate 6*7 with local tools")
+        page.click("#send")
+        page.locator(".assistant").filter(has_text="Browser Lab returned 42.").wait_for(timeout=30000)
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert not any(u.startswith(origin+"/api/") for u in urls)
         assert not errors,errors
@@ -39,4 +53,4 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         page.wait_for_function("document.querySelector('#revision')?.textContent.startsWith('Source revision')")
         browser.close()
         srv.shutdown()
-        print("PASS Pages subpath, cloud chat fixture, mobile width, registry, no native calls")
+        print("PASS Pages subpath, cloud chat + browser-local Lab agent fixture, mobile width, registry, no native calls")

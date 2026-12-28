@@ -156,3 +156,35 @@ class Repository:
     if m.get("id")==f.stem and isinstance(m.get("text"),str):messages.append(m|{"path":self.e.rel(f)})
    except Exception:continue
   return {"messages":sorted(messages,key=lambda m:(m.get("created_at",""),m["id"])),"truncated":saturated or len(paths)>limit}
+
+ def _commit(self,commit):
+  self.root()
+  if not isinstance(commit,str) or not re.fullmatch(r"[a-f0-9]{40,64}",commit):raise ValueError("Provide a full commit SHA")
+  if self._checked(["cat-file","-t",commit])!="commit":raise ValueError("Expected a commit")
+  return commit
+ def tree(self,commit,path="."):
+  commit=self._commit(commit)
+  self.e.path(path,exists=False)
+  args=["ls-tree","-r","-z",commit]
+  if path!=".":args+=["--",path]
+  r=self._run(args,limit=200000)
+  if r["status"]!="ok" or r.get("stdout_truncated"):raise ValueError("Tree too large; select a subdirectory")
+  out=[]
+  for row in r["stdout"].split("\x00"):
+   if not row or "\t" not in row:continue
+   meta,name=row.split("\t",1)
+   if not meta.startswith(("100644 blob ","100755 blob ")):continue
+   try:self.e.path(name,exists=False)
+   except Exception:continue
+   out.append(name)
+  return {"commit":commit,"paths":out[:180],"truncated":len(out)>180}
+ def read_committed(self,path,commit):
+  commit=self._commit(commit)
+  self.e.path(path,file=True,exists=False)
+  row=self._checked(["ls-tree",commit,"--",path])
+  if not row.startswith(("100644 blob ","100755 blob ")):raise ValueError("Expected a committed regular file")
+  spec=commit+":"+path
+  if int(self._checked(["cat-file","-s",spec]))>12000:raise ValueError("Committed file exceeds 12 KB; choose smaller files")
+  r=self._run(["cat-file","blob",spec],limit=12000)
+  if r["status"]!="ok" or r.get("stdout_truncated") or "\x00" in r["stdout"]:raise ValueError("Text file unavailable")
+  return {"commit":commit,"path":path,"content":r["stdout"]}

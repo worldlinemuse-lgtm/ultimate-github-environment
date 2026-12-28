@@ -106,3 +106,27 @@ No new per-operation approval mechanism or vault was added. Workbench only liste
 ## Provenance
 
 R1 provider sources derived from the Lab commit cb7f1b1fadccd04c01ded3303b07c76a9c12d8f1. R2 is a separate expansion of that reviewed seed. Historical R1 user documentation is under docs/history. See docs/R2-ARCHITECTURE.md for subsystem contracts and test scope.
+
+## Lab utilities and named AI workers
+
+The Data Lab parsing, filtering/grouping, snapshot-diff and arithmetic modules originate in the original Lab commit `cb7f1b1fadccd04c01ded3303b07c76a9c12d8f1`. Their original unit tests are in `tests/lab/`. The workbench exposes them in both browser and native tool discovery. On Pages, select **Native function calls** or **Text / JSON tool calls** to let the selected cloud model use the browser-local tools, or use Cloud chat. No native filesystem or Git API is exposed by Pages. Locally, Node 22+ powers the same functions in the native engine. No previous Lab vault is included.
+
+Tasks are durable repository records under `coordination/tasks/<id>/task.json`. Use the local workbench AI tasks panel to create, checkpoint and publish an inspection request addressed to a worker name. Alternatively, `tasks.submit` creates the file and returns its path; checkpoint and publish through the existing Git tools. The named worker records an append-only result file, and the author can inspect it after syncing.
+
+Use a dedicated clone and your Git credential helper for each local worker. Launch the native server inside it and configure an existing local Ollama or LM Studio model server:
+
+```sh
+python3 native/server.py --workspace . --port 8765 --no-browser
+# in a second terminal
+node scripts/worker.mjs --actor reviewer --model YOUR_LOCAL_MODEL --provider local-ollama --sync --publish --watch
+```
+
+Without `--watch`, run one batch then exit. Without `--publish`, receipts are checkpointed locally. Use `--mode json` with models that lack function calling. Workers do not start or download models; Ollama/LM Studio must already be reachable on the fixed local ports. A worker uses the selected model and the same agent loop as the workbench. Inspection jobs can query committed files at the pinned revision, Godot API metadata and pure Lab tools; write, export, arbitrary code and Git publication calls are not exposed to the remote task prompt. The independent worker process commits and optionally publishes only its own receipt. Manual development still has the full native tool registry. Public repositories expose task prompts and results to everyone; use public content only.
+
+Actor names are routing labels, not authentication or proof of model identity. Git authenticates its own publishers. Concurrent workers should use unique actor names and dedicated clones. Duplicate inspection attempts are possible if multiple processes use the same actor; results remain append-only. Failed attempts are recorded as failures; submit another task to retry. Stopping a worker leaves unanswered tasks durable. There is no continuously running process on Pages; a local worker stays active only while its process runs.
+
+## Linux execution choices
+
+Choose the Debian or Ubuntu devcontainer configuration on an x86_64 Codespace, or build the corresponding image locally. Both include Node and the same checksum-verified Godot. CI's separate test stage installs Playwright, launches Chromium and runs the complete suite inside each distribution from a clean Git archive, with network disabled during execution. Codespace startup is separate from the container tests. A forwarded remote browser URL cannot directly authenticate as the loopback host; use a native terminal/CLI or a trusted local tunnel.
+
+See `docs/WORKERS-AND-LAB.md` for limitations and exact task/worker contracts.

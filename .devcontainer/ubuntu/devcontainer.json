@@ -1,0 +1,31 @@
+{
+  "name": "ToolLab \u00b7 Ubuntu / Godot 4.8",
+  "build": {
+    "dockerfile": "../../Dockerfile",
+    "context": "../..",
+    "target": "runtime",
+    "args": {
+      "BASE": "ubuntu:24.04"
+    }
+  },
+  "forwardPorts": [
+    8765
+  ],
+  "portsAttributes": {
+    "8765": {
+      "label": "ToolLab native loopback",
+      "onAutoForward": "ignore",
+      "visibility": "private"
+    }
+  },
+  "remoteUser": "toollab",
+  "postCreateCommand": "godot --version && node --version && python3 -m compileall -q native && python3 tests/test_lab_tasks.py",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "geequlim.godot-tools",
+        "ms-python.python"
+      ]
+    }
+  }
+}

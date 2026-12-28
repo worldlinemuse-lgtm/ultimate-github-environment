@@ -1,5 +1,5 @@
 **
-!scripts/install-godot.sh
+!scripts/**
 !native/**
 !demo/**
 !web/**

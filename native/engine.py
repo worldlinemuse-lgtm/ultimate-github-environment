@@ -4,6 +4,8 @@ import hashlib, json, os, re, shutil, subprocess, tempfile, threading, time, sig
 from repository import Repository
 from extension_registry import ExpansionRegistry
 from bridge import BridgeHub
+from lab import run_lab
+from tasks import Tasks
 from pathlib import Path
 
 MAX_FILE = 300_000
@@ -49,6 +51,7 @@ class Engine:
         self.godot=self._exe(godot,("godot4","godot","Godot_v4.exe"))
         self.pwsh=self._exe(None,("pwsh","powershell.exe"))
         self.git=self._exe(None,("git",))
+        self.node=self._exe(None,("node","nodejs"))
         self.ultra=Path(ultra).resolve() if ultra else None
         if self.ultra and self.ultra.is_dir(): self.ultra=self.ultra/"PowerShellUltra.psd1"
         self.mutation_lock=threading.RLock()
@@ -56,6 +59,7 @@ class Engine:
         self.api_lock=threading.RLock()
         self.allow_local_remote=allow_local_remote
         self.repo=Repository(self)
+        self.tasks=Tasks(self)
         self.expansions=ExpansionRegistry(self)
         self.bridge=BridgeHub()
         self.api=None
@@ -101,7 +105,7 @@ class Engine:
                 env.update(git_network_env())
             env["GIT_TERMINAL_PROMPT"]="0"
             env["GIT_SSH_COMMAND"]="ssh -o BatchMode=yes"
-            if os.environ.get("SSH_AUTH_SOCK"):env["SSH_AUTH_SOCK"]=os.environ["SSH_AUTH_SOCK"]
+            if argv[1:3] in (["--literal-pathspecs","fetch"], ["--literal-pathspecs","push"]) and os.environ.get("SSH_AUTH_SOCK"):env["SSH_AUTH_SOCK"]=os.environ["SSH_AUTH_SOCK"]
         tails=[bytearray(),bytearray()];counts=[0,0];diagnostic=[False,False]
         def drain(stream,index):
             carry=b""
@@ -143,7 +147,7 @@ class Engine:
     def add(self,name,description,params,fn,requires=None):
         self.tools[name]={"name":name,"description":description,"parameters":params,"handler":fn,"requires":requires}
     def available(self,t):
-        return not t["requires"] or bool({"godot":self.godot,"git":self.git,"ultra":self.pwsh and self.ultra and self.ultra.is_file()}.get(t["requires"]))
+        return not t["requires"] or bool({"godot":self.godot,"git":self.git,"node":self.node,"ultra":self.pwsh and self.ultra and self.ultra.is_file()}.get(t["requires"]))
     def describe(self,name):
         t=self.tools.get(name)
         if t:return {k:v for k,v in t.items() if k!="handler"}|{"available":self.available(t)}
@@ -157,7 +161,7 @@ class Engine:
         found,errors=self.expansions.scan()
         options=[self.describe(n) for n in self.tools]+[self.expansion_description(n,m) for n,m in found.items()]
         if q: options.sort(key=lambda t:sum(x in (t["name"]+" "+t["description"]).lower() for x in q),reverse=True)
-        return {"tools":options,"expansion_diagnostics":errors,"runtime":{"godot":bool(self.godot),"git":bool(self.git),"powershell_ultra":bool(self.pwsh and self.ultra and self.ultra.is_file())},"workspace":str(self.root)}
+        return {"tools":options,"expansion_diagnostics":errors,"runtime":{"godot":bool(self.godot),"git":bool(self.git),"node":bool(self.node),"powershell_ultra":bool(self.pwsh and self.ultra and self.ultra.is_file())},"workspace":str(self.root)}
     def invoke(self,name,args):
         if not isinstance(name,str) or not isinstance(args,dict):raise ToolError("Tool name and object arguments required")
         if name.startswith("exp."):return self.expansions.invoke(name,args)
@@ -165,7 +169,7 @@ class Engine:
         if not t:raise ToolError("Unknown tool; discover tools first")
         if not self.available(t):raise ToolError("Required runtime unavailable: "+str(t["requires"]))
         # A long Godot export only serializes Godot project operations; discovery, API, room reads and live communication continue.
-        lock=(self.mutation_lock if name in {"files.write","files.patch","expansions.create","git.checkpoint","git.sync","git.publish","room.post"} else
+        lock=(self.mutation_lock if name in {"files.write","files.patch","expansions.create","git.checkpoint","git.sync","git.publish","room.post","tasks.submit","tasks.result"} else
               self.godot_lock if name in {"godot.check","godot.import","godot.run","godot.export"} else self.api_lock if name=="godot.api" else contextlib.nullcontext())
         try:
             with lock:return t["handler"](**args)
@@ -364,3 +368,20 @@ class Engine:
         self.add("godot.live_command","Queue snapshot/set_property/ai_response/save_scene to actual connected Godot client; await receipt.",{"client":"id","operation":"name","arguments":"object"},self.bridge.command)
         self.add("godot.events","Read actual Godot observations, AI requests and command results by cursor.",{"after":"optional integer","limit":"optional integer"},self.bridge.since)
 
+
+        def lab_stats(text):return run_lab(self,"lab.stats",dict(text=text))
+        def lab_transform(text,operation,column="",value=""):return run_lab(self,"lab.transform",dict(text=text,operation=operation,column=column,value=value))
+        def lab_group(text,group_column,value_column,missing_policy="skip"):return run_lab(self,"lab.group",dict(text=text,group_column=group_column,value_column=value_column,missing_policy=missing_policy))
+        def lab_diff(before,after):return run_lab(self,"lab.diff",dict(before=before,after=after))
+        def lab_calculate(expressions):return run_lab(self,"lab.calculate",dict(expressions=expressions))
+        self.add("lab.stats","Analyze CSV or JSON rows and numeric columns.",{"text":"CSV or JSON text"},lab_stats,"node")
+        self.add("lab.transform","Filter, sort or deduplicate CSV/JSON; return up to 50 rows.",{"text":"CSV or JSON text","operation":"filter-contains/filter-equals/filter-gt/filter-lt/sort-asc/sort-desc/dedupe","column":"optional column","value":"optional filter value"},lab_transform,"node")
+        self.add("lab.group","Group numeric data; report missing values, mean and totals.",{"text":"CSV or JSON text","group_column":"group column","value_column":"numeric column","missing_policy":"skip or zero (optional)"},lab_group,"node")
+        self.add("lab.diff","Compare two texts with a bounded line diff.",{"before":"original text","after":"revised text"},lab_diff,"node")
+        self.add("lab.calculate","Evaluate arithmetic and variable assignments in a bounded session.",{"expressions":"array of arithmetic expressions, max 20"},lab_calculate,"node")
+
+        self.add("tasks.submit","Create a durable inspection task addressed to a named AI worker. Checkpoint the returned path to share it.",{"author":"actor name","target":"worker actor","prompt":"inspection task text"},self.tasks.submit)
+        self.add("tasks.list","List targeted durable tasks, their state and receipt paths.",{"target":"optional worker name","pending_only":"optional bool","limit":"optional 1–50"},self.tasks.list)
+        self.add("tasks.result","Append a task attempt result with matching task digest and actor.",{"task_id":"task id","task_digest":"digest from listing","actor":"target worker","source_commit":"inspected commit","model":"model ID","status":"completed or failed","text":"result text","tools":"array of tool names"},self.tasks.result)
+        self.add("git.read","Read a committed UTF-8 file at a specific commit. No untracked data.",{"path":"workspace-relative path","commit":"commit SHA"},self.repo.read_committed,"git")
+        self.add("git.tree","List bounded eligible committed files at a commit.",{"commit":"commit SHA","path":"optional path prefix"},self.repo.tree,"git")

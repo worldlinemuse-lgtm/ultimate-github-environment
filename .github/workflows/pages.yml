@@ -28,7 +28,7 @@ jobs:
           path: _site
   linux:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       matrix:
         base: ['debian:bookworm-slim', 'ubuntu:24.04']
@@ -37,8 +37,15 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          docker build --build-arg BASE=${{ matrix.base }} -t toollab .
-          docker run -i --rm toollab python3 native/cli.py --workspace . describe <<< '{"name":"godot.info"}'
+          docker build --target test --build-arg BASE=${{ matrix.base }} -t toollab .
+          git archive HEAD | docker run -i --rm --network none -e GITHUB_SHA="$GITHUB_SHA" toollab sh -ec '
+            mkdir /tmp/verification; cd /tmp/verification; tar -xf -
+            git init -b main; git config user.name Fixture; git config user.email fixture@example.invalid
+            git add .; git commit -qm fixture
+            sh scripts/verify.sh
+            LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 tests/test_editor_bridge.py --graphical
+            test -z "$(git status --porcelain)"
+          '
   deploy:
     needs: [verify, linux]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
