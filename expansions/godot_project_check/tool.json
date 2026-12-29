@@ -1,0 +1,37 @@
+{
+  "description": "Muse: Inspect a trusted Godot project, check one workspace-relative GDScript file headlessly, and report the installed engine version, without running the project. A clean result is project-inspection plus script-check evidence only: it proves nothing about runtime behaviour, scenes, rendering, import state, export, or gameplay, and it does not import assets. Use godot_validate when bounded headless frames are wanted; use this when running project code is not wanted.",
+  "id": "godot_project_check",
+  "inputs": {
+    "project": "string",
+    "script": "string"
+  },
+  "schema": 1,
+  "steps": [
+    {
+      "arguments": {
+        "project": {
+          "$input": "project"
+        }
+      },
+      "id": "project",
+      "tool": "godot.project"
+    },
+    {
+      "arguments": {
+        "project": {
+          "$input": "project"
+        },
+        "script": {
+          "$input": "script"
+        }
+      },
+      "id": "check",
+      "tool": "godot.check"
+    },
+    {
+      "arguments": {},
+      "id": "engine",
+      "tool": "godot.info"
+    }
+  ]
+}
