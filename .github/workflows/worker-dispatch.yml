@@ -1,0 +1,81 @@
+name: worker-dispatch
+# Managers dispatch worker jobs here. The Groq key lives only in the
+# repo secret store; it is injected into this run and never exposed.
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: Unique job id (used in result filename)
+        required: true
+        type: string
+      model:
+        description: Groq model id
+        required: true
+        default: openai/gpt-oss-120b
+        type: string
+      system:
+        description: Worker system instruction
+        required: false
+        default: You are a worker. Do the task exactly as specified. Output only the result.
+        type: string
+      task:
+        description: The task for the worker
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Call Groq
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          JOB_ID: ${{ inputs.job_id }}
+          MODEL: ${{ inputs.model }}
+          SYSTEM: ${{ inputs.system }}
+          TASK: ${{ inputs.task }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime, hashlib
+          payload = {
+              "model": os.environ["MODEL"],
+              "messages": [
+                  {"role": "system", "content": os.environ["SYSTEM"]},
+                  {"role": "user", "content": os.environ["TASK"]},
+              ],
+              "temperature": 0.2,
+          }
+          req = urllib.request.Request(
+              "https://api.groq.com/openai/v1/chat/completions",
+              data=json.dumps(payload).encode(),
+              headers={"Authorization": "Bearer " + os.environ["GROQ_API_KEY"],
+                       "Content-Type": "application/json"},
+          )
+          with urllib.request.urlopen(req, timeout=120) as r:
+              resp = json.load(r)
+          out = resp["choices"][0]["message"]["content"]
+          receipt = {
+              "job_id": os.environ["JOB_ID"],
+              "model": os.environ["MODEL"],
+              "provider": "groq",
+              "route": "github-actions-secret",
+              "finished_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "task_sha256": hashlib.sha256(os.environ["TASK"].encode()).hexdigest(),
+              "output_sha256": hashlib.sha256(out.encode()).hexdigest(),
+              "usage": resp.get("usage"),
+              "finish_reason": resp["choices"][0].get("finish_reason"),
+          }
+          os.makedirs("work/worker-results", exist_ok=True)
+          with open(f"work/worker-results/{os.environ['JOB_ID']}.json", "w") as f:
+              json.dump({"receipt": receipt, "output": out}, f, indent=2)
+          print(out[:500])
+          PY
+      - name: Commit result
+        run: |
+          git config user.name "worker-dispatch"
+          git config user.email "worldlinemuse@gmail.com"
+          git add work/worker-results/
+          git commit -m "Worker result: ${{ inputs.job_id }}" || echo "nothing to commit"
+          git push
