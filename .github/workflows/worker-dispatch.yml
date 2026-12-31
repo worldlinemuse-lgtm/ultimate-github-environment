@@ -10,15 +10,22 @@ on:
         required: true
         type: string
       model:
-        description: Groq model id (allowlisted in the call step)
+        description: Groq model id (choice; allowlist in the call step stays as backstop)
         required: true
         default: openai/gpt-oss-120b
-        type: string
+        type: choice
+        options:
+          - openai/gpt-oss-120b
       max_tokens:
-        description: Output token cap (1-8192)
+        description: Output token cap (choice; in-step 1-8192 range validation stays as backstop)
         required: false
         default: "2048"
-        type: string
+        type: choice
+        options:
+          - "512"
+          - "1024"
+          - "2048"
+          - "4096"
       system:
         description: Worker system instruction
         required: false
@@ -149,6 +156,8 @@ jobs:
               "output_sha256": hashlib.sha256(out.encode()).hexdigest(),
               "usage": resp.get("usage"),
               "finish_reason": finish_reason,
+              "stage": "complete",
+              "error": None,
           }
           os.makedirs("work/worker-results", exist_ok=True)
           with open(result_path, "x") as f:
