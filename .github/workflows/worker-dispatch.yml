@@ -49,22 +49,49 @@ jobs:
           TASK: ${{ inputs.task }}
         run: |
           python3 - <<'PY'
-          import json, os, re, sys, urllib.request, datetime, hashlib
+          import json, os, re, sys, urllib.request, urllib.error, datetime, hashlib
+          ERROR_PATH = ".worker-error.json"
+          def sanitize(text):
+              if text is None:
+                  return None
+              text = str(text)
+              key = os.environ.get("GROQ_API_KEY") or ""
+              if key:
+                  text = text.replace(key, "[redacted]")
+              text = re.sub(r"(?i)bearer\s+\S+", "Bearer [redacted]", text)
+              text = re.sub(r"gsk_[A-Za-z0-9_-]+", "[redacted]", text)
+              text = re.sub(r"sk-[A-Za-z0-9_-]{8,}", "[redacted]", text)
+              return text
+          def record_error(stage, http_status, code, type_, message):
+              info = {
+                  "stage": stage,
+                  "error": {
+                      "http_status": http_status,
+                      "code": sanitize(code)[:200] if code is not None else None,
+                      "type": sanitize(type_)[:200] if type_ is not None else None,
+                      "message": sanitize(message)[:500] if message is not None else None,
+                  },
+              }
+              with open(ERROR_PATH, "w") as f:
+                  json.dump(info, f)
+          def fail_validation(message):
+              record_error("validation", None, None, None, message)
+              sys.exit(message)
           job_id = os.environ["JOB_ID"]
           if not re.fullmatch(r"[A-Za-z0-9._-]+", job_id) or ".." in job_id:
-              sys.exit("invalid job_id")
+              fail_validation("invalid job_id")
           allowed_models = {"openai/gpt-oss-120b"}
           if os.environ["MODEL"] not in allowed_models:
-              sys.exit("model not allowlisted: " + os.environ["MODEL"])
+              fail_validation("model not allowlisted: " + os.environ["MODEL"])
           try:
               max_tokens = int(os.environ["MAX_TOKENS"])
           except ValueError:
-              sys.exit("max_tokens must be an integer")
+              fail_validation("max_tokens must be an integer")
           if not 1 <= max_tokens <= 8192:
-              sys.exit("max_tokens out of range 1-8192")
+              fail_validation("max_tokens out of range 1-8192")
           result_path = f"work/worker-results/{job_id}.json"
           if os.path.exists(result_path):
-              sys.exit("result already exists for job_id; refusing to overwrite")
+              fail_validation("result already exists for job_id; refusing to overwrite")
           payload = {
               "model": os.environ["MODEL"],
               "messages": [
@@ -78,11 +105,37 @@ jobs:
               "https://api.groq.com/openai/v1/chat/completions",
               data=json.dumps(payload).encode(),
               headers={"Authorization": "Bearer " + os.environ["GROQ_API_KEY"],
-                       "Content-Type": "application/json"},
+                       "Content-Type": "application/json",
+                       # Groq sits behind Cloudflare, which 403s (error 1010)
+                       # urllib's default Python-urllib User-Agent before auth.
+                       "User-Agent": "worker-dispatch/1.0"},
           )
-          with urllib.request.urlopen(req, timeout=120) as r:
-              resp = json.load(r)
-          out = resp["choices"][0]["message"]["content"]
+          try:
+              with urllib.request.urlopen(req, timeout=120) as r:
+                  raw = r.read()
+          except urllib.error.HTTPError as e:
+              code = type_ = message = None
+              try:
+                  body = e.read().decode("utf-8", "replace")
+              except Exception:
+                  body = ""
+              try:
+                  err = json.loads(body).get("error") or {}
+                  code, type_, message = err.get("code"), err.get("type"), err.get("message")
+              except Exception:
+                  message = body.strip() or None
+              record_error("provider-call", e.code, code, type_, message)
+              sys.exit(f"provider call failed: HTTP {e.code}")
+          except urllib.error.URLError as e:
+              record_error("provider-call", None, None, None, str(e.reason))
+              sys.exit("provider call failed: connection error")
+          try:
+              resp = json.loads(raw)
+              out = resp["choices"][0]["message"]["content"]
+              finish_reason = resp["choices"][0].get("finish_reason")
+          except Exception as e:
+              record_error("response-parse", None, None, type(e).__name__, str(e))
+              sys.exit("response parse failed")
           receipt = {
               "job_id": job_id,
               "model": os.environ["MODEL"],
@@ -91,9 +144,11 @@ jobs:
               "status": "succeeded",
               "finished_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "task_sha256": hashlib.sha256(os.environ["TASK"].encode()).hexdigest(),
+              "system_sha256": hashlib.sha256(os.environ["SYSTEM"].encode()).hexdigest(),
+              "max_tokens": max_tokens,
               "output_sha256": hashlib.sha256(out.encode()).hexdigest(),
               "usage": resp.get("usage"),
-              "finish_reason": resp["choices"][0].get("finish_reason"),
+              "finish_reason": finish_reason,
           }
           os.makedirs("work/worker-results", exist_ok=True)
           with open(result_path, "x") as f:
@@ -105,6 +160,8 @@ jobs:
         env:
           JOB_ID: ${{ inputs.job_id }}
           MODEL: ${{ inputs.model }}
+          MAX_TOKENS: ${{ inputs.max_tokens }}
+          SYSTEM: ${{ inputs.system }}
           TASK: ${{ inputs.task }}
         run: |
           python3 - <<'PY'
@@ -115,6 +172,21 @@ jobs:
           path = f"work/worker-results/{job_id}.json"
           if os.path.exists(path):
               raise SystemExit("result already exists; no failure receipt written")
+          stage = None
+          error = {"http_status": None, "code": None, "type": None,
+                   "message": "no error info captured"}
+          try:
+              with open(".worker-error.json") as f:
+                  info = json.load(f)
+              stage = info.get("stage")
+              if isinstance(info.get("error"), dict):
+                  error = info["error"]
+          except Exception:
+              pass
+          try:
+              max_tokens = int(os.environ["MAX_TOKENS"])
+          except ValueError:
+              max_tokens = None
           receipt = {
               "job_id": job_id,
               "model": os.environ["MODEL"],
@@ -123,6 +195,10 @@ jobs:
               "status": "failed",
               "finished_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "task_sha256": hashlib.sha256(os.environ["TASK"].encode()).hexdigest(),
+              "system_sha256": hashlib.sha256(os.environ["SYSTEM"].encode()).hexdigest(),
+              "max_tokens": max_tokens,
+              "stage": stage,
+              "error": error,
           }
           os.makedirs("work/worker-results", exist_ok=True)
           with open(path, "x") as f:
