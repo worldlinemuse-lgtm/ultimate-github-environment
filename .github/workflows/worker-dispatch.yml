@@ -219,7 +219,7 @@ jobs:
           JOB_ID: ${{ inputs.job_id }}
         run: |
           git config user.name "worker-dispatch"
-          git config user.email "worldlinemuse@gmail.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add work/worker-results/ || true
           git commit -m "Worker result: $JOB_ID" || echo "nothing to commit"
           git push
